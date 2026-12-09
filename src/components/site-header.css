@@ -1,0 +1,182 @@
+/* Floating glass header: one capsule over the page, a rendered van at its left end,
+   a pallet at its right end, the original logo at the exact centre. */
+.sx {
+  --hdr-top: 20px;
+  --hdr-h: 64px;
+  --hdr-clear: calc(var(--hdr-top) + var(--hdr-h) + 10px); /* space the first section keeps clear */
+  --hdr-end: 124px; /* equal room at both ends for the van and the pallet */
+}
+
+/* The header takes no layout space: the capsule floats over the first section. */
+.sx-header { position: sticky; top: 0; z-index: 50; height: 0; }
+
+.sx-hdr {
+  position: relative;
+  top: var(--hdr-top);
+  width: calc(100% - 48px);
+  max-width: 1240px;
+  height: var(--hdr-h);
+  margin: 0 auto;
+  border-radius: 999px;
+  isolation: isolate;
+  /* Glass: low-opacity white with a faint green cast; the scene stays visible behind it. */
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .46) 0%, rgba(240, 250, 243, .3) 52%, rgba(226, 244, 232, .36) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) brightness(1.06);
+  backdrop-filter: blur(16px) saturate(1.7) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, .58);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .85),
+    inset 0 -1px 1px rgba(255, 255, 255, .22),
+    0 0 0 .5px rgba(16, 41, 27, .14),
+    0 14px 34px -16px rgba(6, 30, 17, .5);
+}
+/* Upper reflection and a small warm glint low on the right. */
+.sx-hdr::before, .sx-hdr::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }
+.sx-hdr::before { background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 48%); inset: 1px 24px auto; height: 50%; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%; opacity: .75; }
+.sx-hdr::after { background: radial-gradient(60% 120% at 82% 115%, rgba(255, 190, 110, .16), transparent 60%), radial-gradient(45% 140% at 18% -20%, rgba(120, 220, 150, .16), transparent 60%); }
+
+/* Decorative objects: never take clicks. */
+.sx-hdr-van, .sx-hdr-pallet { position: absolute; z-index: 2; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 6px 6px rgba(6, 30, 17, .16)); }
+.sx-hdr-van { left: -18px; bottom: -10px; width: 124px; }
+.sx-hdr-pallet { right: -12px; bottom: -10px; width: 74px; }
+
+/* Three equal-weight columns: the outer two share the leftover space equally, so the logo
+   sits at the geometric centre whatever the label lengths. */
+.sx-hdr-grid {
+  position: relative; z-index: 1; height: 100%;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 var(--hdr-end);
+}
+.sx-hdr-links { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sx-hdr-end { display: flex; align-items: center; justify-content: center; min-width: 0; }
+
+.sx-hdr-logo { display: flex; align-items: center; min-height: 44px; margin: 0 clamp(18px, 2.4vw, 36px); border-radius: 10px; line-height: 0; }
+.sx-hdr-logo img { width: 82px; height: auto; display: block; }
+.sx-hdr img { border-radius: 0; } /* a site-wide image radius would cut the logo's lettering */
+
+/* Controls: thin translucent glass with a fine top edge. */
+.sx-hdr-link {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 15px;
+  border-radius: 999px;
+  font: 600 14.5px/1 var(--font-body); letter-spacing: .005em;
+  color: #0f2a1b; text-decoration: none; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(255, 255, 255, .26);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.sx-hdr-link:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(235, 250, 239, .34));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5), 0 6px 16px -8px rgba(29, 150, 66, .7);
+}
+.sx-hdr-link:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
+.sx-hdr-link[aria-current='page'] {
+  color: #fff; text-shadow: 0 1px 1px rgba(0, 40, 15, .35);
+  background: linear-gradient(180deg, rgba(52, 170, 84, .94), rgba(22, 112, 48, .95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(0, 40, 15, .25), 0 6px 14px -7px rgba(18, 110, 44, .75);
+}
+.sx-hdr-link[aria-current='page']:hover { background: linear-gradient(180deg, rgba(60, 182, 93, .96), rgba(24, 120, 52, .96)); }
+.sx-hdr-link:focus-visible, .sx-hdr-logo:focus-visible, .sx-hdr-menu-btn:focus-visible {
+  outline: 2px solid #fff; outline-offset: 2px;
+  box-shadow: 0 0 0 5px #1d7a33;
+}
+
+.sx-hdr-menu-btn {
+  display: none; width: 44px; height: 44px; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px; cursor: pointer; color: #0f2a1b;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .4), 0 4px 10px -6px rgba(6, 30, 17, .4);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+}
+.sx-hdr-menu-btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .6), 0 6px 14px -7px rgba(29, 150, 66, .7); }
+.sx-hdr-menu-btn:active { transform: scale(.95); }
+.sx-hdr-menu-btn[aria-expanded='true'] { color: #fff; background: linear-gradient(180deg, rgba(52, 170, 84, .94), rgba(22, 112, 48, .95)); }
+
+/* Menu panel: the same glass, under the capsule. */
+.sx-hdr-panel {
+  position: absolute; top: calc(var(--hdr-top) + var(--hdr-h) + 10px); left: 50%;
+  width: min(420px, calc(100% - 24px)); transform: translateX(-50%);
+  max-height: calc(100dvh - var(--hdr-top) - var(--hdr-h) - 22px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px; border-radius: 24px;
+  background: linear-gradient(180deg, rgba(250, 255, 251, .8), rgba(236, 248, 240, .74));
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9), 0 20px 40px -18px rgba(6, 30, 17, .55);
+  animation: sx-hdr-in .18s cubic-bezier(.2, .8, .2, 1);
+}
+.sx-hdr-panel[hidden] { display: none; }
+.sx-hdr-panel-links { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.sx-hdr-panel .sx-hdr-link { display: flex; width: 100%; height: 48px; padding: 0 18px; font-size: 16px; box-sizing: border-box; }
+.sx-hdr-panel .sx-hdr-link:hover { transform: none; }
+.sx-hdr-panel-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(16, 41, 27, .1); }
+.sx-hdr-panel-actions .sx-btn { min-height: 46px; padding: 0 12px; border-radius: 999px; font-size: 14.5px; }
+.sx-hdr-panel-actions .sx-btn-outline, [data-theme='night'] .sx-hdr-panel-actions .sx-btn-outline { background: rgba(255, 255, 255, .6); border-color: #1d7a33; color: #155f27; }
+@keyframes sx-hdr-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Night: the glass picks up a touch more frost so the dark logo and labels stay legible
+   over the dark scene; the renders sit a little lower in brightness. */
+[data-theme='night'] .sx-hdr {
+  background: linear-gradient(180deg, rgba(232, 244, 236, .66) 0%, rgba(210, 232, 218, .54) 55%, rgba(200, 226, 210, .58) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.15);
+  backdrop-filter: blur(16px) saturate(1.5) brightness(1.15);
+  border-color: rgba(255, 255, 255, .5);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .8), inset 0 -1px 1px rgba(255, 255, 255, .18), 0 14px 34px -14px rgba(0, 0, 0, .7), 0 0 24px -6px rgba(120, 220, 150, .22);
+}
+[data-theme='night'] .sx-hdr-van, [data-theme='night'] .sx-hdr-pallet { filter: brightness(.92) drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+[data-theme='night'] .sx-hdr-panel { background: linear-gradient(180deg, rgba(234, 245, 238, .9), rgba(214, 234, 221, .86)); }
+
+/* Compact: menu control before the labels get cramped. */
+@media (max-width: 1079px) {
+  .sx { --hdr-h: 58px; --hdr-end: 64px; }
+  .sx-hdr-grid > .sx-hdr-links > li, .sx-hdr-end > .sx-hdr-links { display: none; } /* the left list stays as an empty grid cell */
+  .sx-hdr-end { justify-content: flex-end; }
+  .sx-hdr-menu-btn { display: inline-flex; }
+  .sx-hdr-van { width: 104px; left: -14px; bottom: -9px; }
+  .sx-hdr-pallet { width: 58px; right: -10px; bottom: -8px; }
+  .sx-hdr-logo img { width: 74px; }
+}
+@media (max-width: 600px) {
+  .sx { --hdr-top: 12px; --hdr-h: 56px; --hdr-end: 52px; }
+  .sx-hdr { width: calc(100% - 24px); }
+  .sx-hdr-van { width: 84px; left: -10px; bottom: -8px; }
+  .sx-hdr-pallet { width: 48px; right: -8px; bottom: -7px; }
+  .sx-hdr-logo { margin: 0 12px; }
+  .sx-hdr-logo img { width: 66px; }
+  .sx-hdr::before { inset: 1px 18px auto; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .sx { --hdr-top: 8px; --hdr-h: 52px; }
+  .sx-hdr-panel .sx-hdr-link { height: 42px; }
+}
+
+/* Clearance for the floating capsule: only the first section of each page moves. */
+.sx-home .sx-hero { padding-top: calc(clamp(40px, 6vw, 72px) + var(--hdr-clear) - 20px); }
+.sx-site .hero { padding-top: var(--hdr-clear) !important; }
+.sx-site .pt-hero { padding-top: calc(clamp(56px, 7vw, 96px) + var(--hdr-clear) - 20px) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-hdr-link, .sx-hdr-menu-btn { transition: none; }
+  .sx-hdr-link:hover, .sx-hdr-menu-btn:hover, .sx-hdr-link:active, .sx-hdr-menu-btn:active { transform: none; }
+  .sx-hdr-panel { animation: none; }
+}
+
+/* Home: hidden while browsing the body. visibility removes the links from clicks and the tab order. */
+.sx-hdr { transition: opacity .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0s; }
+.sx-header.is-away .sx-hdr { opacity: 0; transform: translateY(-14px); visibility: hidden; pointer-events: none; transition: opacity .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s; }
+@media (prefers-reduced-motion: reduce) {
+  .sx-hdr, .sx-header.is-away .sx-hdr { transition: opacity .01s linear, visibility 0s linear; transform: none; }
+}
+
+.sx-header .sx-hdr-login {
+  display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+  padding:8px 15px; min-height:36px; border:1px solid #235e45; border-radius:999px;
+  color:#fff; background:linear-gradient(155deg,#246a47,#104a32);
+  box-shadow:inset 0 1px 0 #ffffff54,0 4px 9px -4px #174d3480;
+  font:700 .85rem/1.2 var(--font-body); text-decoration:none;
+}
+[data-theme='night'] .sx-header .sx-hdr-login { border-color:#77cda1; background:linear-gradient(155deg,#24583c,#113c2a); color:#f5fff9; }
+.sx-hdr-panel-actions .sx-hdr-login { border-radius:12px; min-height:44px; flex:1; }
+@media (hover:hover) and (pointer:fine) { .sx-header .sx-hdr-login:hover { background:#165b3a; } }

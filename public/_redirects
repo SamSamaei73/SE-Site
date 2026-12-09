@@ -1,0 +1,25 @@
+/3d0d4fe73b82de2614254e7fd3f4ee15.html  /3d0d4fe73b82de2614254e7fd3f4ee15  200
+
+# Permanent public brochure link. To update the brochure, overwrite
+# public/assets/smart-expedite-brochure.pdf and redeploy; the URL never changes.
+/brochure   /assets/smart-expedite-brochure.pdf  200
+/brochure/  /assets/smart-expedite-brochure.pdf  200
+
+# Old .html URLs -> new clean routes
+/index.html      /           301
+/shippers.html   /shippers   301
+/carriers.html   /carriers   301
+/services.html   /services   301
+/about.html      /about      301
+/contact.html    /about#contact-support    301
+/contact         /about#contact-support    301
+/contact/        /about#contact-support    301
+/terms.html      /terms      301
+/privacy.html    /privacy    301
+/messaging.html  /messaging  301
+/biometric.html  /biometric  301
+/account.html    https://www.smartexpedite.app/  301
+/account         https://www.smartexpedite.app/  301
+
+# Single-page app: every other route is handled by React Router
+/*  /app.html  200

@@ -1,0 +1,14 @@
+{
+  "logo": {
+    "width": 300,
+    "height": 173
+  },
+  "van": {
+    "width": 360,
+    "height": 193
+  },
+  "pallet": {
+    "width": 240,
+    "height": 226
+  }
+}

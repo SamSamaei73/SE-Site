@@ -1,0 +1,88 @@
+{
+  "logo": {
+    "width": 480,
+    "height": 316
+  },
+  "app-shipper": {
+    "width": 680,
+    "height": 1392
+  },
+  "app-carrier": {
+    "width": 326,
+    "height": 660
+  },
+  "scenery": {
+    "dock": {
+      "width": 1536,
+      "height": 864,
+      "sizes": [
+        1536,
+        960,
+        640
+      ]
+    },
+    "house": {
+      "width": 1536,
+      "height": 864,
+      "sizes": [
+        1536,
+        960,
+        640
+      ]
+    },
+    "van": {
+      "width": 520,
+      "height": 192
+    },
+    "recipient": {
+      "width": 220,
+      "height": 518
+    },
+    "packages": {
+      "width": 360,
+      "height": 339
+    },
+    "trees": [
+      {
+        "file": "tree-1.webp",
+        "width": 321,
+        "height": 373
+      },
+      {
+        "file": "tree-2.webp",
+        "width": 218,
+        "height": 365
+      },
+      {
+        "file": "tree-3.webp",
+        "width": 308,
+        "height": 367
+      },
+      {
+        "file": "tree-4.webp",
+        "width": 304,
+        "height": 342
+      },
+      {
+        "file": "tree-5.webp",
+        "width": 185,
+        "height": 248
+      },
+      {
+        "file": "tree-6.webp",
+        "width": 188,
+        "height": 160
+      }
+    ]
+  },
+  "pages": {
+    "carriers": {
+      "width": 1536,
+      "height": 864
+    },
+    "services": {
+      "width": 1536,
+      "height": 864
+    }
+  }
+}

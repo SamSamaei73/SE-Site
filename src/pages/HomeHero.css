@@ -1,0 +1,48 @@
+.sx-home .sx-journey > .sx-hero {
+  --sky: 247 246 234;
+  --scene-depth: clamp(200px, 21vw, 306px);
+  padding: 0;
+  background: linear-gradient(to bottom, rgb(var(--sky)) 58%, transparent 96%);
+}
+[data-theme='night'] .sx-home .sx-hero { --sky: 14 29 24; }
+.sx-home .sx-hero .sx-hero-copy {
+  padding-top: calc(var(--hdr-clear) + 10px);
+  padding-bottom: var(--scene-depth);
+}
+.sx-home main .sx-hero .sx-h1 {
+  max-width: 23ch;
+  font-size: clamp(2.05rem, 4.6vw, 4.6rem);
+  line-height: 1.02;
+}
+.sx-home .sx-hero .sx-tagline { margin-top: 12px; font-size: clamp(.85rem, 1.3vw, 1.06rem); }
+.sx-home .sx-hero .sx-hero-sub { max-width: 55ch; margin-top: 10px; font-size: clamp(.95rem, 1.2vw, 1.06rem); color: var(--ink) !important; }
+.sx-home .sx-hero .sx-hero-actions { margin-top: 16px; }
+.sx-home .sx-hero .sx-hero-account { margin-top: 1px; }
+.sx-home .sx-hero-account a {
+  position: relative; isolation: isolate; color: var(--forest);
+}
+.sx-home .sx-hero-account a::before {
+  content: ''; position: absolute; inset: 9px -7px; z-index: -1; border-radius: 12px;
+  background: rgb(var(--sky) / .92);
+}
+.sx-home .sx-hero-actions .sx-btn-outline { background: var(--card); }
+.sx-home .sx-hero .sx-dock { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+.sx-home .sx-dock .sx-plate-dock {
+  width: 100%; max-width: none; height: 100%; aspect-ratio: auto; display: block;
+  mask-image: linear-gradient(to bottom, black calc(100% - 38px), transparent);
+  mask-composite: add;
+}
+.sx-home .sx-plate-dock .sx-plate-inner {
+  position: absolute; width: max(100%, 620px); left: 0; bottom: auto;
+  top: calc(100% - var(--scene-depth) - max(18vw, 112px));
+}
+.sx-home .sx-plate-dock .sx-plate-inner::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgb(var(--sky)), rgb(var(--sky) / .93) 9%, rgb(var(--sky) / .65) 19%, transparent 35%);
+}
+@media (max-width: 620px) {
+  .sx-home .sx-hero .sx-hero-copy { padding-top: calc(var(--hdr-clear) + 6px); }
+  .sx-home .sx-plate-dock .sx-plate-inner { left: calc((100% - 620px) * .34); }
+  .sx-home .sx-hero .sx-tagline { gap: 10px; }
+  .sx-home .sx-hero .sx-hero-sub { max-width: 35ch; }
+}

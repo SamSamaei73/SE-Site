@@ -1,0 +1,111 @@
+/* Shipper workflow. The connectors run between node centers in both layouts. */
+.sx-shipment-timeline {
+  --step-gap: clamp(10px, 1.2vw, 18px);
+  display: grid; position: relative; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--step-gap); padding: 0; margin: 0; list-style: none;
+}
+.sx-shipment-timeline li {
+  --segment-fill: 1;
+  position: relative; min-width: 0; display: grid;
+  grid-template-rows: 40px 1fr; gap: 14px;
+}
+.sx-shipment-timeline li:not(:last-child)::before,
+.sx-shipment-timeline li:not(:last-child)::after {
+  content: ''; position: absolute; left: 50%; top: 19px; width: calc(100% + var(--step-gap)); height: 2px;
+  background: var(--relief-line); pointer-events: none;
+}
+.sx-shipment-timeline li:not(:last-child)::after {
+  background: var(--relief-accent); transform: scaleX(var(--segment-fill)); transform-origin: left;
+}
+.sx-timeline-node {
+  position: relative; z-index: 1; justify-self: center; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--relief-line);
+  color: var(--muted); background: var(--card); box-shadow: 0 0 0 4px var(--background);
+  font: 700 .86rem/1 var(--font-display); font-variant-numeric: tabular-nums;
+}
+.sx-shipment-timeline [data-reached] .sx-timeline-node {
+  background: var(--forest); color: var(--card); border-color: var(--forest);
+}
+.sx-timeline-card {
+  padding: clamp(14px, 1.45vw, 22px); border: 1px solid var(--relief-line); border-radius: 16px;
+  background: var(--relief-surface); box-shadow: var(--relief-shadow);
+}
+.sx-timeline-card svg { color: var(--relief-accent); display: block; margin-bottom: 14px; }
+.sx-timeline-card h3 { margin: 0 0 8px; font: 700 1.08rem/1.25 var(--font-display); letter-spacing: -.025em; }
+.sx-timeline-card p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.52; }
+.sx-shipment-timeline [data-current] .sx-timeline-card {
+  border-color: var(--relief-accent); background: linear-gradient(145deg, var(--green-soft), var(--card) 86%);
+}
+@media (max-width: 959px) {
+  .sx-shipment-timeline { grid-template-columns: 1fr; gap: 13px; max-width: 680px; margin-inline: auto; --step-gap: 13px; }
+  .sx-shipment-timeline li { grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto; align-items: start; gap: 12px; }
+  .sx-shipment-timeline li:not(:last-child)::before, .sx-shipment-timeline li:not(:last-child)::after {
+    left: 19px; width: 2px; height: calc(100% + var(--step-gap));
+  }
+  .sx-shipment-timeline li:not(:last-child)::after { transform: scaleY(var(--segment-fill)); transform-origin: top; }
+  .sx-timeline-card svg { float: right; margin: 0 0 8px 8px; }
+}
+
+/* Each table row keeps the two sides of one comparison together. */
+.sx-freight-comparison {
+  border: 0; border-collapse: separate; border-spacing: 0 9px; width: 100%; max-width: 60rem;
+  table-layout: fixed; margin: 0 auto 1.5rem; text-align: left;
+}
+.sx-freight-comparison thead th { padding: 0 17px 4px; font: 700 clamp(.9rem, 1.5vw, 1.14rem)/1.3 var(--font-display); color: var(--forest); }
+.sx-freight-comparison thead th + th { padding-left: 32px; color: var(--relief-accent); }
+.sx-freight-comparison tbody :is(td,th) { padding: 16px 18px; border: 1px solid var(--relief-line);
+  font: 600 1rem/1.4 var(--font-body); vertical-align: middle; }
+.sx-freight-comparison tbody th { border-radius: 12px 0 0 12px; border-right: 0; background: var(--relief-surface); color: var(--muted); }
+.sx-freight-comparison tbody td {
+  position: relative; padding-left: 32px; border-radius: 0 12px 12px 0; font-weight: 700; color: var(--forest);
+  border-color: color-mix(in srgb, var(--relief-accent) 32%, var(--relief-line));
+  background: linear-gradient(120deg, var(--green-soft), color-mix(in srgb, var(--green-soft) 44%, var(--card)));
+  box-shadow: var(--relief-shadow);
+}
+.sx-comparison-arrow { position: absolute; top: 50%; left: 0; transform: translate(-50%,-50%); display: grid; place-items: center;
+  width: 26px; height: 26px; border: 1px solid var(--relief-line); border-radius: 50%; background: var(--card); color: var(--relief-accent); }
+@media (max-width: 599px) {
+  .sx-freight-comparison th, .sx-freight-comparison td { overflow-wrap: break-word; }
+  .sx-freight-comparison thead th { padding-inline: 10px; }
+  .sx-freight-comparison tbody :is(td,th) { padding: 12px 15px 12px 10px; font-size: .9rem; }
+  .sx-freight-comparison tbody td, .sx-freight-comparison thead th + th { padding-left: 20px; }
+  .sx-comparison-arrow { width: 21px; height: 21px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sx-freight-comparison tbody td { animation: sx-solution-in linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    @keyframes sx-solution-in { from { opacity: .76; translate: 0 4px; } }
+  }
+}
+
+/* The number stays in place while only its outside stroke is drawn. */
+.sx-metric-ring {
+  --ring-size: 114px;
+  position: relative; display: inline-grid; place-items: center; vertical-align: middle;
+  width: var(--ring-size); height: var(--ring-size); flex: 0 0 auto; border-radius: 50%;
+  background: radial-gradient(circle, var(--card) 49%, var(--green-soft) 100%); color: var(--forest);
+  box-shadow: inset 0 1px 2px #ffffff38, 0 6px 15px -11px #154e3580;
+}
+.sx-metric-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; }
+.sx-ring-track { stroke: var(--relief-line); stroke-width: 5; }
+.sx-ring-stroke { stroke: var(--relief-accent); stroke-dasharray: 100 100; stroke-dashoffset: var(--ring-offset); }
+.sx-ring-value { font: 700 1.36rem/1.15 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; text-align: center; }
+.sx-ring-value small { display: block; margin-bottom: 3px; color: var(--muted); font: 500 .72rem/1 var(--font-body); letter-spacing: 0; }
+.sx-metric-ring.is-compact { --ring-size: 56px; }
+.sx-metric-ring.is-compact .sx-ring-value { font-size: .89rem; }
+.feature-card > .sx-metric-ring, .card > .sx-metric-ring, .stat-item > .sx-metric-ring { margin-bottom: 12px; }
+.equipment-img-card .sx-metric-ring { --ring-size: 88px; }
+.equipment-img-card .sx-ring-value { font-size: 1.04rem; }
+.pricing-tier .sx-metric-ring { margin-bottom: 9px; }
+.sx-site .stats-grid:has(.sx-metric-ring) { gap: 12px; background: none; border: none; }
+.sx-site .stat-item:has(.sx-metric-ring) { border-radius: 16px; background: var(--relief-surface); border: 1px solid var(--relief-line); padding: 16px 8px; }
+.sx-site .scroll-animate:has(.sx-metric-ring) { opacity: 1; transform: none; }
+@media (max-width: 400px) {
+  .stat-item > .sx-metric-ring { --ring-size: 100px; }
+  .stat-item .sx-ring-value { font-size: 1.17rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sx-metric-ring[data-draw=waiting] .sx-ring-stroke { stroke-dashoffset: 100; }
+  .sx-metric-ring[data-draw=done] .sx-ring-stroke { transition: stroke-dashoffset .78s cubic-bezier(.2,.65,.32,1); }
+  .sx-timeline-card { transition: border-color .2s; }
+}

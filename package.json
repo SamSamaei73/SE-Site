@@ -1,0 +1,29 @@
+{
+  "name": "smartexpedite-react",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "assets:home": "node scripts/build-home-assets.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "leaflet": "1.9.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "suncalc": "^2.1.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1"
+  }
+}

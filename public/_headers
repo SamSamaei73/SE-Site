@@ -1,0 +1,16 @@
+# Brochure: open in the browser's PDF viewer instead of forcing a download.
+# filename= gives "Save as" a proper name, since the URL itself has no .pdf extension.
+/brochure
+  Content-Type: application/pdf
+  Content-Disposition: inline; filename="Smart_Expedite_Inc_Brochure.pdf"
+  X-Content-Type-Options: nosniff
+
+/brochure/
+  Content-Type: application/pdf
+  Content-Disposition: inline; filename="Smart_Expedite_Inc_Brochure.pdf"
+  X-Content-Type-Options: nosniff
+
+/assets/smart-expedite-brochure.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline; filename="Smart_Expedite_Inc_Brochure.pdf"
+  X-Content-Type-Options: nosniff

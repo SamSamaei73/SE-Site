@@ -1,0 +1,125 @@
+/* Muted concrete apron shared by the dock, roadside signs and delivery stop. */
+.sx-home .sx-journey {
+  --apron: 220 226 216;
+  background-color: rgb(var(--apron));
+  background-image: linear-gradient(135deg, rgb(var(--apron) / .94), rgb(var(--apron) / .87)),
+    url('/assets/home/scene/asphalt.webp');
+  background-size: auto, 250px;
+}
+[data-theme='night'] .sx-home .sx-journey { --apron: 23 35 31; }
+.sx-home .sx-sec { padding-top: clamp(70px, 8vw, 118px); }
+.sx-home .sx-quote-section { padding-bottom: 12px; }
+.sx-home .sx-panel {
+  --photo: url('/assets/Inside the Dock.jpg');
+  --surface: 249 252 246;
+  --wash: rgb(var(--surface) / .95);
+  --photo-width: 59%;
+  position: relative; isolation: isolate; overflow: hidden;
+  animation: none; background: rgb(var(--surface)); border: 1px solid rgb(255 255 255 / .7);
+  box-shadow: inset 0 1px 0 #fff8, 0 15px 40px -20px #1d382b55, 0 2px 4px #18352814;
+}
+.sx-home .sx-panel::before {
+  content: ''; position: absolute; z-index: -2; top: -2px; right: -2px;
+  width: var(--photo-width); height: 100%; pointer-events: none;
+  background: var(--photo) var(--crop, center) / cover no-repeat;
+  filter: blur(1.3px) saturate(.8);
+}
+.sx-home .sx-panel::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgb(var(--surface)) 35%, var(--wash) 51%, rgb(var(--surface) / .04) 85%),
+    linear-gradient(0deg, var(--wash) 4%, rgb(var(--surface) / .75) 34%, transparent 82%);
+}
+[data-theme='night'] .sx-home .sx-panel { --surface: 18 35 27; border-color: #42574c; }
+[data-theme='night'] .sx-home .sx-panel::before { filter: blur(1.3px) saturate(.68) brightness(.78); }
+.sx-home .sx-pricing { --photo: url('/assets/pages/services-960.webp'); --crop: 68% center; }
+.sx-home .sx-breakdown { margin-top: 70px; background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(8px); border-color: var(--line); }
+.sx-home .sx-ops { --photo: url('/assets/shipper_hero.jpg'); --crop: 58% center; }
+.sx-home .sx-equipment { --photo: url('/assets/home/equipment/van-high-roof-760.webp'); --crop: center 47%; }
+.sx-home .sx-equipment::before { height: 225px; }
+.sx-home .sx-sec-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+.sx-home .sx-sec-head .sx-text-link { margin-top: 0; }
+.sx-home .sx-services { --photo: url('/assets/26 on the road.jpg'); }
+.sx-home .sx-custody { --photo: url('/assets/home/scene/handover-640.webp'); --crop: 50% 42%; }
+.sx-home .sx-ops .sx-sec-lede, .sx-home .sx-services :is(.sx-h2,.sx-sec-lede),
+.sx-home .sx-custody .sx-sec-lede, .sx-home .sx-equipment .sx-sec-head { max-width: 60%; }
+.sx-home .sx-ops-list, .sx-home .sx-custody-steps { padding: 18px; border-radius: 12px; background: rgb(var(--surface) / .94); }
+.sx-home .sx-custody-steps::before { left: 35px; right: 35px; top: 35px; }
+.sx-home .sx-service-grid li { background: rgb(var(--surface) / .93); border-color: var(--line); }
+.sx-home .sx-ai-note {
+  margin: 12px auto 0; max-width: 62ch; padding: 8px 12px;
+  color: var(--ink); font-size: .86rem; line-height: 1.55;
+  background: color-mix(in srgb, var(--card) 86%, transparent); border-radius: 9px;
+}
+.sx-ai-note strong { color: var(--forest); margin-right: .35em; }
+.sx-home .sx-handover {
+  position: relative; z-index: auto; margin: clamp(55px, 7vw, 98px) 8% 0 auto;
+  width: min(66%, 880px); padding-bottom: clamp(60px, 7vh, 100px);
+}
+.sx-handover-frame { position: relative; }
+.sx-handover img {
+  position: relative; z-index: 4;
+  width: 100%; height: clamp(230px, 47vh, 460px); object-fit: cover; object-position: center 42%;
+  display: block; border-radius: 16px; box-shadow: 0 12px 32px -16px #102d2680;
+}
+[data-theme='night'] .sx-handover img { filter: brightness(.78) saturate(.85); }
+.sx-handover [data-route=end] { position: absolute; left: -8%; bottom: 12%; }
+.sx-handover figcaption { padding-top: 9px; color: var(--ink); font-size: .8rem; font-style: italic; text-align: right; }
+.sx-milestone { position: absolute; width: 0; height: 0; }
+.sx-milestone > span {
+  position: absolute; transform: translate(8px, -50%); width: max-content; max-width: var(--sign-space);
+  padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  font: 600 12px/1.4 var(--font-body); box-shadow: 0 2px 4px #19261f22;
+  transition: background-color .18s, color .18s;
+}
+.sx-milestone.reads-left > span { transform: translate(calc(-100% - 8px), -50%); }
+.sx-milestone::before {
+  content: ''; position: absolute; width: 7px; height: 7px; border: 1px solid var(--card);
+  transform: translate(-50%, -50%); border-radius: 50%; background: #577868;
+}
+.sx-milestone.is-near > span { background: var(--forest); color: var(--card); }
+.sx-milestone.is-near::before { background: #d78c42; }
+.sx-van-photo { clip-path: var(--portal-clip, none); }
+.sx-portal-back, .sx-underpass {
+  position: absolute; display: block; transform-origin: 0 0; pointer-events: none;
+}
+.sx-portal-back { z-index: 2; filter: drop-shadow(3px 5px 3px #18201966); }
+.sx-underpass {
+  z-index: 4;
+  /* Trace the inner arch so the moving van is visible inside the mouth. */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 72.7% 100%, 72.7% 73%, 72% 65%, 69% 59%, 64% 53%,
+    58% 49.6%, 51% 48%, 46% 48%, 39% 49.6%, 33% 53%, 28% 59%, 24.5% 65%, 23% 73%, 23% 100%, 0 100%);
+}
+[data-theme='night'] .sx-portal-back { filter: brightness(.63) drop-shadow(3px 6px 4px #07100db3); }
+[data-theme='night'] .sx-underpass { filter: brightness(.63); }
+.sx-home :is(.sx-industries,.sx-carriers) {
+  position: relative; isolation: isolate; overflow: hidden;
+}
+.sx-home :is(.sx-industries,.sx-carriers)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, var(--card) 14%, color-mix(in srgb, var(--card) 96%, transparent) 48%,
+    color-mix(in srgb, var(--card) 70%, transparent)),
+    var(--band-photo) center 48% / cover;
+  filter: saturate(.76);
+}
+.sx-home .sx-industries { --band-photo: url('/assets/shipper_hero.jpg'); }
+.sx-home .sx-carriers { --band-photo: url('/assets/pages/carriers-960.webp'); }
+@media (min-width:760px) and (max-width:1079px) {
+  .sx-home .sx-breakdown { margin-top: 0; }
+  .sx-home .sx-pricing-copy { max-width: 67%; }
+}
+@media (max-width:759px) {
+  .sx-home .sx-sec { padding-top: 62px; }
+  .sx-home .sx-quote-section { padding-top: 38px; padding-bottom: 2px; }
+  .sx-home .sx-panel.is-left { margin-left: 0; margin-right: 46px; }
+  .sx-home .sx-panel { padding-top: 108px; --photo-width: 100%; }
+  .sx-home .sx-panel::before { height: 123px; background-position: center 48%; }
+  .sx-home .sx-panel::after { background: linear-gradient(180deg, transparent 44px, rgb(var(--surface) / .25) 71px, rgb(var(--surface)) 122px); }
+  .sx-home .sx-panel :is(.sx-sec-head,.sx-h2,.sx-sec-lede,.sx-pricing-copy) { max-width: none; }
+  .sx-home .sx-breakdown { margin-top: 0; }
+  .sx-home .sx-ops-list, .sx-home .sx-custody-steps { padding: 0; }
+  .sx-home .sx-handover { width: calc(100% - 78px); margin-right: 14px; }
+  .sx-handover img { height: clamp(200px, 48vw, 320px); }
+  .sx-handover [data-route=end] { left: -25px; bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sx-milestone > span { transition: none; } }
