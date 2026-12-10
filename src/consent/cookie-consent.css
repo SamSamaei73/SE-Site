@@ -3,7 +3,6 @@
   --cookie-muted: #395743;
   --cookie-surface: #f9fcf8f7;
   --cookie-accent: #175c37;
-  --cookie-button-text: #fff;
   box-sizing: border-box;
   position: fixed;
   z-index: 55;
@@ -25,7 +24,7 @@
 }
 [data-theme=night] .sx-cookie-panel {
   --cookie-ink: #edf8ef; --cookie-muted: #c1d5c8; --cookie-surface: #132a20f7;
-  --cookie-accent: #a4e4ba; --cookie-button-text: #102c1b;
+  --cookie-accent: #a4e4ba;
   border-color: #537b61;
 }
 .sx-cookie-panel h2 { margin: 0 24px 5px 0; color: var(--cookie-ink); font: 700 1.15rem/1.25 var(--font-display, system-ui, sans-serif); }
@@ -35,8 +34,7 @@
 .sx-cookie-actions { display: flex; gap: 8px; margin-top: 12px; }
 .sx-cookie-actions button {
   flex: 0 1 145px; min-height: 44px; padding: 7px 10px; cursor: pointer;
-  border: 1px solid var(--cookie-accent); border-radius: 9px;
-  background: var(--cookie-accent); color: var(--cookie-button-text);
+  border: 1px solid transparent; border-radius: 9px;
   font-family: inherit; font-size: .93rem; font-weight: 700;
 }
 .sx-cookie-close { position: absolute; right: 7px; top: 4px; width: 36px; height: 36px;

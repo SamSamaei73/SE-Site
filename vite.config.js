@@ -44,7 +44,7 @@ const contactProxy = {
 };
 
 export default defineConfig(({ isSsrBuild }) => ({
-  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'truck-rate-map.html'] } },
+  build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'truck-rate-map.html', 'embed/truck-rate-map.html'] } },
   plugins: [react(), previewLikeHost()],
   server: { port: 5173, open: false, proxy: contactProxy },
   preview: { proxy: contactProxy },

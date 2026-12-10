@@ -1,0 +1,26 @@
+/* A deeper tint of the brand emerald keeps white action labels readable. */
+:root {
+  --button-green: #087e59;
+  --button-green-hover: #076d4e;
+  --button-green-pressed: #065c43;
+  --button-focus-ring: #07583f;
+}
+[data-theme='night'] { --button-focus-ring: #a0f3ce; }
+
+:is(.btn-primary, .sx-btn-primary, .sx-hdr-login, .sx-hdr-link[aria-current='page'],
+    .sx-hdr-menu-btn[aria-expanded='true'], .sx-cookie-actions button, .sx-map-action,
+    .role-radio:has(input:checked)) {
+  color: #fff;
+  background: var(--button-green);
+  border-color: transparent;
+  &:hover { background: var(--button-green-hover); }
+  &:active { background: var(--button-green-pressed); }
+  &:focus-visible {
+    outline: 3px solid var(--button-focus-ring);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #fff, inset 0 1px 0 #ffffff42;
+  }
+  & :is(span, small, strong, label, i, svg) { color: #fff !important; }
+  & svg:not([fill]):not([stroke]), & [fill]:not([fill='none']) { fill: currentColor; }
+  & [stroke]:not([stroke='none']) { stroke: currentColor; }
+}

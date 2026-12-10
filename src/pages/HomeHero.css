@@ -1,17 +1,19 @@
 .sx-home .sx-journey > .sx-hero {
   --sky: 247 246 234;
-  --scene-depth: clamp(200px, 21vw, 306px);
+  --scene-depth: clamp(200px, 21vw, 320px);
   padding: 0;
   background: linear-gradient(to bottom, rgb(var(--sky)) 58%, transparent 96%);
 }
-[data-theme='night'] .sx-home .sx-hero { --sky: 14 29 24; }
+[data-theme='night'] .sx-home .sx-journey > .sx-hero { --sky: 14 29 24; }
 .sx-home .sx-hero .sx-hero-copy {
-  padding-top: calc(var(--hdr-clear) + 10px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  max-width: 1120px; min-height: min(86svh, 1080px);
+  padding-top: calc(var(--hdr-clear) + clamp(28px, 7svh, 92px));
   padding-bottom: var(--scene-depth);
 }
 .sx-home main .sx-hero .sx-h1 {
-  max-width: 23ch;
-  font-size: clamp(2.05rem, 4.6vw, 4.6rem);
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 1.35rem + 4.1vw, 5.25rem);
   line-height: 1.02;
 }
 .sx-home .sx-hero .sx-tagline { margin-top: 12px; font-size: clamp(.85rem, 1.3vw, 1.06rem); }
@@ -34,15 +36,24 @@
 }
 .sx-home .sx-plate-dock .sx-plate-inner {
   position: absolute; width: max(100%, 620px); left: 0; bottom: auto;
-  top: calc(100% - var(--scene-depth) - max(18vw, 112px));
+  top: calc(100% - var(--scene-depth) - clamp(112px, 18vw, 324px));
 }
 .sx-home .sx-plate-dock .sx-plate-inner::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(to bottom, rgb(var(--sky)), rgb(var(--sky) / .93) 9%, rgb(var(--sky) / .65) 19%, transparent 35%);
 }
 @media (max-width: 620px) {
-  .sx-home .sx-hero .sx-hero-copy { padding-top: calc(var(--hdr-clear) + 6px); }
+  .sx-home .sx-hero .sx-hero-copy { min-height: 0; padding-top: calc(var(--hdr-clear) + clamp(20px, 4svh, 36px)); }
   .sx-home .sx-plate-dock .sx-plate-inner { left: calc((100% - 620px) * .34); }
-  .sx-home .sx-hero .sx-tagline { gap: 10px; }
-  .sx-home .sx-hero .sx-hero-sub { max-width: 35ch; }
+  .sx-home .sx-hero .sx-tagline { gap: 10px; margin-top: 8px; }
+  .sx-home .sx-hero .sx-hero-sub { max-width: 35ch; margin-top: 6px; }
+  .sx-home .sx-hero .sx-hero-actions { margin-top: 10px; }
+}
+
+@media (min-width: 1801px) {
+  .sx-home .sx-journey > .sx-hero { background: transparent; }
+  .sx-home .sx-dock {
+    background: linear-gradient(to bottom, rgb(var(--sky)) 58%, transparent 96%);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
 }

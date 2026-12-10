@@ -1,12 +1,11 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
-import SiteFooter from '../components/SiteFooter.jsx';
 import { usePageBehaviors } from '../hooks/usePageBehaviors.js';
-import SiteHeader from '../components/SiteHeader.jsx';
 import { useRouteMeta } from '../seo/useRouteMeta.js';
 import './HomeHero.css';
 import QuoteCard from '../home/QuoteCard.jsx';
 import SceneLayers from '../home/SceneLayers.jsx';
+import { CHECKPOINTS } from '../home/checkpoints.js';
+import { useHomeReveals } from '../home/useHomeReveals.js';
 import AppShowcase from '../home/AppShowcase.jsx';
 import { JourneySections, AfterSections } from '../home/HomeSections.jsx';
 import ScenePlate from '../home/ScenePlate.jsx';
@@ -20,7 +19,7 @@ const DOCK_DECALS = [
   { x: 79.8, y: 46.4, w: 5, t: 'rotate(12deg) skewX(-10deg)' },
   { x: 85.8, y: 48.6, w: 3.3 },
 ];
-import { CARRIER_REGISTER_URL, WEB_APP_URL } from '../home/links.js';
+import { WEB_APP_URL } from '../home/links.js';
 
 const TITLE = 'Expedited Freight Marketplace | Smart Expedite';
 const DESCRIPTION = 'Request offers from verified cargo van and straight truck carriers for time-critical freight. Smart Expedite Marketplace: direct, transparent, secure.';
@@ -28,15 +27,13 @@ const DESCRIPTION = 'Request offers from verified cargo van and straight truck c
 export default function Home() {
   usePageBehaviors();
   const journeyRef = useRef(null);
+  const mainRef = useRef(null);
+  useHomeReveals(mainRef);
 
   useRouteMeta('/');
 
   return (
-    <div className="sx sx-home">
-      <a className="sx-skip" href="#main">Skip to content</a>
-      <SiteHeader />
-
-      <main id="main">
+      <main id="main" tabIndex={-1} ref={mainRef}>
         <div className="sx-journey" ref={journeyRef}>
           <SceneLayers rootRef={journeyRef} />
 
@@ -55,7 +52,7 @@ export default function Home() {
               <ScenePlate
                 name="dock"
                 priority
-                sizes="(max-width: 620px) 620px, 100vw"
+                sizes="(max-width: 620px) 620px, (min-width: 1800px) 1800px, 100vw"
                 points={[{ x: 25.7, y: 56.8, route: 'start' }]}
                 decals={DOCK_DECALS}
               />
@@ -75,39 +72,29 @@ export default function Home() {
 
           <figure className="sx-handover">
             <div className="sx-handover-frame">
-              <img src="/assets/home/scene/handover-1280.webp"
-                srcSet="/assets/home/scene/handover-640.webp 640w, /assets/home/scene/handover-1280.webp 1280w"
+              <img src="/assets/home/scene/receiving-photos-1280.webp"
+                srcSet="/assets/home/scene/receiving-photos-640.webp 640w, /assets/home/scene/receiving-photos-1280.webp 1280w"
                 sizes="(max-width: 759px) 84vw, min(66vw, 880px)"
                 width="1280" height="853" loading="lazy" decoding="async"
-                alt="A courier hands a carton to the recipient at her front door. A white cargo van is parked at the curb." />
+                alt="A driver in a yellow reflective vest uses a smartphone to photograph palletized cartons in the marked receiving area of a warehouse." />
               <span data-route="end" aria-hidden="true" />
             </div>
-            <figcaption>Illustrative shipment journey<span className="sx-sr">: create shipment, request carrier offers, select carrier, pickup, in transit, delivery.</span></figcaption>
+            <figcaption>Capture and upload delivery photos
+              <span className="sx-sr">Illustrative shipment journey</span>
+              <ol className="sx-sr">{Object.entries(CHECKPOINTS).map(([title, stage]) =>
+                <li key={title}>{title}. {stage.bullets.join('. ')}.</li>
+              )}</ol>
+            </figcaption>
           </figure>
         </div>
 
         <AfterSections />
 
-        <section className="sx-carriers" aria-labelledby="carriers-title">
-          <div className="sx-wrap sx-carriers-inner">
-            <div>
-              <h2 id="carriers-title" className="sx-h3">Hauling with a cargo van or straight truck?</h2>
-              <p>Carriers have their own path: apply, add your vehicles and drivers, then send offers on loads that fit your equipment.</p>
-            </div>
-            <div className="sx-row">
-              <Link className="sx-btn sx-btn-primary" to="/carriers">See how carriers work</Link>
-              <a className="sx-btn sx-btn-ghost" href={CARRIER_REGISTER_URL}>Apply in the web app</a>
-            </div>
-          </div>
-        </section>
-
         <AppShowcase />
 
-        <section className="sx-close sx-map-wash" aria-labelledby="close-title">
+        <section className="sx-close" aria-labelledby="close-title">
           <div className="sx-wrap sx-center">
-            <p className="sx-eyebrow">Access the platform</p>
             <h2 id="close-title" className="sx-h2">Ready to move time-critical freight?</h2>
-            <p className="sx-sec-lede sx-center-lede">Request offers, compare carriers and follow every load in the web app.</p>
             <div className="sx-row sx-row-center">
               <a className="sx-btn sx-btn-primary" href={WEB_APP_URL}>Open Web App</a>
               <a className="sx-btn sx-btn-outline" href="#quote">Get a Quote</a>
@@ -115,8 +102,5 @@ export default function Home() {
           </div>
         </section>
       </main>
-
-      <SiteFooter />
-    </div>
   );
 }

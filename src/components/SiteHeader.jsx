@@ -44,22 +44,6 @@ export default function SiteHeader() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Home only: the capsule fades away once the visitor leaves the top and returns near it.
-  // Two thresholds (hide past 140px, show above 60px) stop flicker on small scrolls.
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    if (!onHome) { setAway(false); return undefined; }
-    let raf = 0;
-    const update = () => { raf = 0; const y = window.scrollY; setAway(a => (a ? y > 60 : y > 140)); };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, [onHome]);
-  // Never hide while the menu is open or while keyboard focus is inside the header.
-  const [focusIn, setFocusIn] = useState(false);
-  const hidden = away && !open && !focusIn;
-
   const close = () => setOpen(false);
   const item = p => (
     <li key={p.label}>
@@ -72,13 +56,9 @@ export default function SiteHeader() {
     : <Link className="sx-btn sx-btn-primary" to="/#quote" onClick={close}>Get a Quote</Link>;
 
   return (
-    <header
-      className={`sx-header${hidden ? ' is-away' : ''}`}
-      ref={rootRef}
-      onFocus={() => setFocusIn(true)}
-      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusIn(false); }}
-    >
+    <header className="sx-header" ref={rootRef}>
       <div className="sx-hdr">
+        <span className="sx-hdr-glass" aria-hidden="true" />
         <img className="sx-hdr-van" src="/assets/header/van.webp" width={dims.van.width} height={dims.van.height} alt="" aria-hidden="true" decoding="async" />
         <nav className="sx-hdr-grid" aria-label="Main">
           <ul className="sx-hdr-links is-left">{LEFT.map(item)}</ul>

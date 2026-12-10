@@ -17,7 +17,7 @@ export const ROUTES = {
   },
   '/carriers': {
     title: 'Cargo Van & Sprinter Van Loads for Owner-Operators | Smart Expedite',
-    description: 'Smart Expedite for cargo van owner-operators and expedited carriers. Fair pay, 24-hour SuperFastPay, direct shipper loads, transparent rates, and no passed-around freight.',
+    description: 'Smart Expedite for cargo van owner-operators and expedited carriers. Compare payout options, check application requirements and quote time-critical shipper loads.',
     image: '/assets/pages/carriers-1536.webp',
   },
   '/services': {

@@ -34,7 +34,7 @@ const CUSTODY = [
   { title: 'Delivery confirmed', body: 'The same check confirms identity again at delivery.' },
 ];
 
-const INDUSTRIES = ['Manufacturing', 'Automotive', 'Aerospace', 'Medical equipment and supplies', 'Freight forwarding'];
+const INDUSTRIES = ['Manufacturing', 'Automotive', 'Aerospace', 'Medical', 'Freight Forwarding'];
 
 function Icon({ d }) {
   return (
@@ -55,8 +55,7 @@ export function JourneySections() {
             <div className="sx-pricing-copy">
               <p className="sx-eyebrow">Pricing transparency</p>
               <h2 id="pricing-title" className="sx-h2">You see what the truck gets paid</h2>
-              <p>Every offer lists the carrier's rate and our service fee on separate lines, so you can see where each dollar goes before you book.</p>
-              <p>Rates are structured to support reliable execution. Service fees are disclosed, and pricing reflects the real costs of verification, oversight and time-critical coordination. There are no hidden broker spreads and no add-on adjustments.</p>
+              <p>Compare the carrier rate, service fee and total before booking.</p>
               <Link className="sx-text-link" to="/shippers#rate-factors">What affects a rate</Link>
             </div>
             {/* A labelled breakdown of how an offer is shown, without amounts. */}
@@ -76,13 +75,11 @@ export function JourneySections() {
       <section id="operations" className="sx-sec" aria-labelledby="operations-title">
         <div className="sx-wrap">
           <div className="sx-panel is-right sx-ops" data-pin="Select carrier" data-route-stage data-side="right" data-solid>
-            <p className="sx-eyebrow">How we operate</p>
-            <h2 id="operations-title" className="sx-h2">Execution over volume</h2>
-            <p className="sx-sec-lede">Technology supports visibility and verification, while human oversight stays central to managing exceptions, communication and handoffs.</p>
+            <h2 id="operations-title" className="sx-h2">Who handles your freight</h2>
             <ul className="sx-ops-list">
-              <li><h3>Controlled carrier access</h3><p>Carrier access is controlled rather than crowdsourced.</p></li>
-              <li><h3>Defined procedures</h3><p>Each shipment follows defined procedures designed to reduce misidentification, unauthorized substitutions and execution drift.</p></li>
-              <li><h3>One chain of custody</h3><p>One verified truck, one verified driver, one direct chain of custody.</p></li>
+              <li><h3>Verified carrier</h3><p>Smart Expedite checks operating authority and insurance.</p></li>
+              <li><h3>Assigned driver</h3><p>Identity checks connect pickup and delivery to the booked carrier.</p></li>
+              <li><h3>Dispatch support</h3><p>Contact the operations team when a dock time or shipment detail changes.</p></li>
             </ul>
           </div>
         </div>
@@ -107,9 +104,7 @@ export function JourneySections() {
       <section id="services" className="sx-sec" aria-labelledby="services-title">
         <div className="sx-wrap">
           <div className="sx-panel is-right sx-services" data-pin="In transit" data-route-stage data-side="right" data-solid>
-            <p className="sx-eyebrow">Core execution focus</p>
-            <h2 id="services-title" className="sx-h2">When timing, accuracy and verification matter</h2>
-            <p className="sx-sec-lede">Smart Expedite specializes in shipments where precision is non-negotiable.</p>
+            <h2 id="services-title" className="sx-h2">Time-critical freight services</h2>
             <ul className="sx-service-grid">
               {SERVICES.map(s => (
                 <li key={s.title}>
@@ -130,7 +125,7 @@ export function JourneySections() {
           <div className="sx-panel is-left sx-custody" data-route-stage data-side="left" data-solid>
             <p className="sx-eyebrow">Security and verification</p>
             <h2 id="verification-title" className="sx-h2">Chain of custody controls</h2>
-            <p className="sx-sec-lede">Two-step controls at the handoff points. After a shipment is accepted, the system generates a verification code that confirms the carrier's identity at both pickup and delivery. The controls are built into the operational workflow, not added afterwards.</p>
+            <p className="sx-sec-lede">A shipment code verifies the carrier at pickup and delivery.</p>
             <ol className="sx-custody-steps">
               {CUSTODY.map((c, i) => (
                 <li key={c.title}>
@@ -154,14 +149,16 @@ export function AfterSections() {
     <>
       <section id="industries" className="sx-band sx-industries" aria-labelledby="industries-title">
         <div className="sx-wrap sx-industries-inner">
-          <div>
-            <p className="sx-eyebrow">Who we serve</p>
-            <h2 id="industries-title" className="sx-h2">Built for time-sensitive operations</h2>
-            <p className="sx-sec-lede">Smart Expedite works with organizations in time-sensitive environments: teams that value predictability, communication and control over the lowest spot price.</p>
+          <h2 id="industries-title" className="sx-h2">Built for time-sensitive operations</h2>
+          <div className="sx-industry-strip">
+            <div className="sx-industry-track">
+              {[false, true].map(duplicate => (
+                <ul key={String(duplicate)} className="sx-industry-list" aria-hidden={duplicate || undefined}>
+                  {INDUSTRIES.map(industry => <li key={industry}>{industry}</li>)}
+                </ul>
+              ))}
+            </div>
           </div>
-          <ul className="sx-industry-list">
-            {INDUSTRIES.map(i => <li key={i}>{i}</li>)}
-          </ul>
         </div>
       </section>
 

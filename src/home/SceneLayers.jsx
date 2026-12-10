@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildRoute, lengthAtY, pointAt } from './geometry.js';
 import { DockUnderpass, VanTop } from './scene.jsx';
+import { CHECKPOINTS } from './checkpoints.js';
 const MOBILE = 760;
 
 /**
@@ -14,6 +15,8 @@ export default function SceneLayers({ rootRef }) {
   const [layout, setLayout] = useState(null);
   const routeRef = useRef(null);
   const pinsRef = useRef(null);
+  const popupsRef = useRef(null);
+  const clearanceRef = useRef({ popup: null, value: 1 });
   const vanRef = useRef(null);
   const state = useRef({ current: 0, target: 0, raf: 0, reduce: false });
 
@@ -32,6 +35,7 @@ export default function SceneLayers({ rootRef }) {
         try { next = computeLayout(root); } catch (err) { console.error('sx layout', err); return; }
         if (!next) return;
         routeRef.current = next.route;
+        clearanceRef.current.popup = null;
         setLayout(prev => (prev && prev.key === next.key ? prev : next));
         // Re-anchor on the new geometry instead of easing across the change.
         const st = state.current;
@@ -93,6 +97,7 @@ export default function SceneLayers({ rootRef }) {
       else { st.raf = 0; last = 0; }
     };
     function onScroll() {
+      clearanceRef.current.popup = null;
       const route = routeRef.current;
       if (!route || !rootRef.current) return;
       st.target = targetLength(rootRef.current, route, st.reduce);
@@ -104,10 +109,18 @@ export default function SceneLayers({ rootRef }) {
       if (!st.raf) st.raf = requestAnimationFrame(tick);
     }
     window.addEventListener('scroll', onScroll, { passive: true });
+    // Recheck available space if a fixed support/consent surface opens or closes
+    // while the reader is stationary at a checkpoint.
+    const changes = new MutationObserver(onScroll);
+    const helper = document.querySelector('.sx-helper');
+    if (helper) {
+      changes.observe(helper.parentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    }
     mq.addEventListener('change', apply);
     apply();
     return () => {
       window.removeEventListener('scroll', onScroll);
+      changes.disconnect();
       mq.removeEventListener('change', apply);
       cancelAnimationFrame(st.raf);
     };
@@ -126,8 +139,32 @@ export default function SceneLayers({ rootRef }) {
     // through the back edge of the foreshortened roof in the dock photograph.
     if (emergence < .4) van.style.setProperty('--portal-clip', `inset(-150% -150% -150% ${34 - 85 * emergence}%)`);
     else van.style.removeProperty('--portal-clip');
-    for (const marker of pinsRef.current?.children || []) {
-      marker.classList.toggle('is-near', !state.current.reduce && Math.abs(len - Number(marker.dataset.distance)) < Math.min(145, window.innerHeight * .2));
+    // Reduced motion keeps the two original parked van poses. Read the same
+    // scroll-to-road coordinate for captions without animating the vehicle.
+    const progress = state.current.reduce ? targetLength(rootRef.current, route, false) : len;
+    const radius = Math.min(145, window.innerHeight * .2);
+    const markers = pinsRef.current.children;
+    let nearest = -1, gap = radius;
+    for (let i = 0; i < markers.length; i++) {
+      const separation = Math.abs(progress - Number(markers[i].dataset.distance));
+      if (separation < gap) { nearest = i; gap = separation; }
+    }
+    for (let i = 0; i < markers.length; i++) {
+      const popup = popupsRef.current.children[i];
+      let strength = 0;
+      if (i === nearest) {
+        strength = state.current.reduce ? 1 : Math.min(1, (radius - gap) / (radius * .48));
+        if (clearanceRef.current.popup !== popup) {
+          clearanceRef.current = { popup, value: popupClearance(popup, i === markers.length - 1) };
+        }
+        strength *= clearanceRef.current.value;
+      }
+      markers[i].classList.toggle('is-near', strength > .5);
+      if (strength || popup.hasAttribute('data-active')) {
+        popup.toggleAttribute('data-active', strength > 0);
+        popup.style.opacity = strength.toFixed(3);
+        markers[i].style.setProperty('--sign-opacity', (1 - strength).toFixed(3));
+      }
     }
   }
 
@@ -163,6 +200,18 @@ export default function SceneLayers({ rootRef }) {
           </span>
         ))}
       </div>
+      <div className="sx-checkpoints" ref={popupsRef}>
+        {layout?.pins.map(pin => {
+          const stage = CHECKPOINTS[pin.label];
+          const width = Math.min(224, Math.max(146, pin.space - 12));
+          const left = Math.max(8, Math.min(layout.width - width - 8, pin.left ? pin.x - width - 14 : pin.x + 14));
+          return <div key={pin.label} className="sx-checkpoint" style={{ width, left, top: pin.popupY }}>
+            <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d={stage.icon} /></svg>{pin.label}</strong>
+            <ul>{stage.bullets.map(line => <li key={line}>{line}</li>)}</ul>
+            {stage.thumbnail && width >= 212 && <img src={stage.thumbnail} alt="" width="38" height="38" loading="lazy" />}
+          </div>;
+        })}
+      </div>
       <div className="sx-van" ref={vanRef} style={{ opacity: 0 }}>
         <div className="sx-van-inner" style={{ width: layout?.van || 92 }}>
           <VanTop width={layout?.van || 92} />
@@ -171,6 +220,35 @@ export default function SceneLayers({ rootRef }) {
       {layout && <DockUnderpass start={layout.route.start} road={layout.road} van={layout.van} />}
     </div>
   );
+}
+
+function popupClearance(popup, arrival) {
+  const layer = popup.parentElement.getBoundingClientRect();
+  const top = layer.top + popup.offsetTop - popup.offsetHeight / 2;
+  const left = layer.left + popup.offsetLeft;
+  let bottom = top + popup.offsetHeight;
+  for (const control of document.querySelectorAll('.sx-cookie-panel, .sx-helper-trigger, .sx-helper-welcome, .sx-helper-panel[open]')) {
+    const box = control.getBoundingClientRect();
+    if (left < box.right + 6 && left + popup.offsetWidth > box.left - 6 && top < box.bottom && bottom > box.top - 6) {
+      bottom = box.top - 6;
+    }
+  }
+  if (bottom < top + popup.offsetHeight) {
+    // When support is open on a phone, use the nearest clear strip above it.
+    // Account for foreground controls if this takes us beyond the road shoulder.
+    const journey = popup.closest('.sx-journey');
+    const controls = [...journey.querySelectorAll('button, input, select, textarea, a[href]')]
+      .map(el => el.getBoundingClientRect())
+      .filter(box => box.width && left < box.right + 4 && left + popup.offsetWidth > box.left - 4)
+      .sort((a, b) => b.bottom - a.bottom);
+    for (const box of controls) {
+      if (bottom > box.top - 4 && bottom - popup.offsetHeight < box.bottom + 4) bottom = box.top - 4;
+    }
+  }
+  const lift = Math.min(0, bottom - top - popup.offsetHeight);
+  if (lift && (top + lift < 0 || -lift > window.innerHeight * .32)) return 0;
+  popup.style.setProperty('--clearance', lift + 'px');
+  return arrival ? Math.max(0, Math.min(1, top / 64)) : 1;
 }
 
 function targetLength(root, route, reducedMotion) {
@@ -219,6 +297,8 @@ function computeLayout(root) {
       ? r.y - 32 : r.y + r.h * .53 });
   }
   const photo = relative(root.querySelector('.sx-handover img'));
+  const caption = relative(root.querySelector('.sx-handover figcaption'));
+  const deliveryPopupY = mobile ? caption.y + caption.h + 34 : end.y + 62;
   const approachX = mobile ? end.x : Math.max(width * .12, end.x - width * .12);
   controls.push({ x: approachX, y: photo.y - 24 }, { x: approachX, y: end.y - Math.min(150, width * .18) }, end);
   const route = { ...buildRoute(controls), portalDepth: van * .85 };
@@ -232,6 +312,7 @@ function computeLayout(root) {
     const offset = road / 2 + 5;
     const x = p.x + side * Math.sin(p.angle) * offset;
     return { label, distance, left, x, space: (left ? x : width - x) - 13,
+      popupY: label === 'Delivery' ? deliveryPopupY : width < 1080 ? y : p.y + 24,
       y: p.y - side * Math.cos(p.angle) * offset + (label === 'Delivery' ? van * .42 : 0) };
   });
   return { key: width + '/' + height + route.d, width, height, route, pins, road, van };

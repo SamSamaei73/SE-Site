@@ -1,12 +1,22 @@
 /* Muted concrete apron shared by the dock, roadside signs and delivery stop. */
-.sx-home .sx-journey {
+.sx.sx-home {
   --apron: 220 226 216;
+  isolation: isolate;
   background-color: rgb(var(--apron));
   background-image: linear-gradient(135deg, rgb(var(--apron) / .94), rgb(var(--apron) / .87)),
     url('/assets/home/scene/asphalt.webp');
   background-size: auto, 250px;
 }
-[data-theme='night'] .sx-home .sx-journey { --apron: 23 35 31; }
+[data-theme='night'] .sx.sx-home { --apron: 23 35 31; }
+.sx-home .sx-home-map {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url('/assets/pages/us-routes.svg') center / min(96%, 1320px) auto no-repeat;
+  opacity: .34;
+}
+[data-theme='night'] .sx-home .sx-home-map { opacity: .44; filter: brightness(1.35); }
+.sx-home .sx-journey { max-width: 1800px; margin-inline: auto; }
+.sx-home .sx-journey, [data-theme='night'] .sx-home .sx-journey { background: transparent; }
+.sx-home .sx-close { background: color-mix(in srgb, var(--card) 72%, transparent); }
 .sx-home .sx-sec { padding-top: clamp(70px, 8vw, 118px); }
 .sx-home .sx-quote-section { padding-bottom: 12px; }
 .sx-home .sx-panel {
@@ -39,7 +49,13 @@
 .sx-home .sx-sec-head { align-items: flex-start; flex-direction: column; gap: 2px; }
 .sx-home .sx-sec-head .sx-text-link { margin-top: 0; }
 .sx-home .sx-services { --photo: url('/assets/26 on the road.jpg'); }
-.sx-home .sx-custody { --photo: url('/assets/home/scene/handover-640.webp'); --crop: 50% 42%; }
+.sx-home .sx-custody { --photo: url('/assets/home/scene/custody-van.webp'); --crop: center 72%; }
+@media (min-width: 760px) {
+  .sx-home .sx-custody::before {
+    height: min(100%, 305px);
+    mask-image: linear-gradient(black 85%, transparent);
+  }
+}
 .sx-home .sx-ops .sx-sec-lede, .sx-home .sx-services :is(.sx-h2,.sx-sec-lede),
 .sx-home .sx-custody .sx-sec-lede, .sx-home .sx-equipment .sx-sec-head { max-width: 60%; }
 .sx-home .sx-ops-list, .sx-home .sx-custody-steps { padding: 18px; border-radius: 12px; background: rgb(var(--surface) / .94); }
@@ -66,6 +82,7 @@
 .sx-handover figcaption { padding-top: 9px; color: var(--ink); font-size: .8rem; font-style: italic; text-align: right; }
 .sx-milestone { position: absolute; width: 0; height: 0; }
 .sx-milestone > span {
+  opacity: var(--sign-opacity, 1);
   position: absolute; transform: translate(8px, -50%); width: max-content; max-width: var(--sign-space);
   padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink);
   background: color-mix(in srgb, var(--card) 94%, transparent);
@@ -92,10 +109,10 @@
 }
 [data-theme='night'] .sx-portal-back { filter: brightness(.63) drop-shadow(3px 6px 4px #07100db3); }
 [data-theme='night'] .sx-underpass { filter: brightness(.63); }
-.sx-home :is(.sx-industries,.sx-carriers) {
+.sx-home .sx-industries {
   position: relative; isolation: isolate; overflow: hidden;
 }
-.sx-home :is(.sx-industries,.sx-carriers)::before {
+.sx-home .sx-industries::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(90deg, var(--card) 14%, color-mix(in srgb, var(--card) 96%, transparent) 48%,
     color-mix(in srgb, var(--card) 70%, transparent)),
@@ -103,7 +120,6 @@
   filter: saturate(.76);
 }
 .sx-home .sx-industries { --band-photo: url('/assets/shipper_hero.jpg'); }
-.sx-home .sx-carriers { --band-photo: url('/assets/pages/carriers-960.webp'); }
 @media (min-width:760px) and (max-width:1079px) {
   .sx-home .sx-breakdown { margin-top: 0; }
   .sx-home .sx-pricing-copy { max-width: 67%; }
@@ -114,12 +130,39 @@
   .sx-home .sx-panel.is-left { margin-left: 0; margin-right: 46px; }
   .sx-home .sx-panel { padding-top: 108px; --photo-width: 100%; }
   .sx-home .sx-panel::before { height: 123px; background-position: center 48%; }
+  .sx-home .sx-custody::before { background-position: var(--crop); }
   .sx-home .sx-panel::after { background: linear-gradient(180deg, transparent 44px, rgb(var(--surface) / .25) 71px, rgb(var(--surface)) 122px); }
   .sx-home .sx-panel :is(.sx-sec-head,.sx-h2,.sx-sec-lede,.sx-pricing-copy) { max-width: none; }
   .sx-home .sx-breakdown { margin-top: 0; }
   .sx-home .sx-ops-list, .sx-home .sx-custody-steps { padding: 0; }
-  .sx-home .sx-handover { width: calc(100% - 78px); margin-right: 14px; }
+  .sx-home .sx-handover { width: calc(100% - 78px); margin-right: 14px; padding-bottom: max(70px, 7vh); }
   .sx-handover img { height: clamp(200px, 48vw, 320px); }
   .sx-handover [data-route=end] { left: -25px; bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-milestone > span { transition: none; } }
+
+/* These boxes share the markers' coordinate system and never enter flow. */
+.sx-home .sx-checkpoints { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.sx-home .sx-checkpoint {
+  position: absolute; visibility: hidden; opacity: 0; box-sizing: border-box;
+  transform: translateY(calc(-50% + var(--clearance, 0px)));
+  display: grid; align-items: center; padding: 7px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 97%, transparent); color: var(--ink);
+  border: 1px solid var(--relief-line); box-shadow: var(--relief-shadow);
+  font: 500 12px/1.35 var(--font-body);
+}
+.sx-checkpoint[data-active] { visibility: visible; }
+.sx-checkpoint strong { display: flex; gap: 5px; align-items: center; color: var(--forest); font-size: 12px; }
+.sx-checkpoint svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--relief-accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sx-checkpoint ul { margin: 2px 0 0; padding-left: 15px; grid-column: 1; list-style: disc; }
+.sx-checkpoint li::marker { color: var(--relief-accent); }
+.sx-checkpoint img { grid-column: 2; grid-row: 1 / 3; justify-self: end; width: 38px; height: 38px; object-fit: cover; border-radius: 5px; }
+@media (max-width:1079px) {
+  .sx-home .sx-checkpoints { z-index: 6; }
+  .sx-home .sx-checkpoint { padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sx-home [data-home-reveal] { transition: opacity .22s ease-out, translate .22s ease-out; }
+  .sx-home [data-home-reveal='above']:not(:focus-within) { opacity: .22; translate: 0 -6px; }
+  .sx-home [data-home-reveal='below']:not(:focus-within) { opacity: .22; translate: 0 6px; }
+}

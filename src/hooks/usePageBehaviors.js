@@ -1,27 +1,13 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
- * Behaviours every page shares (ported from the old js/main.js):
- * scroll-to-top / hash scrolling on navigation, scroll-reveal animations,
- * FAQ accordions, and smooth in-page anchor links.
+ * Page-scoped scroll reveals, FAQ accordions and same-document anchor links.
+ * The router restores scroll after the destination content mounts.
  */
 export function usePageBehaviors() {
-  const { pathname, hash } = useLocation();
-
-  // Scroll to top on page change, or to the #hash target if there is one
-  useEffect(() => {
-    if (hash) {
-      let active = true;
-      document.fonts.ready.then(() => {
-        if (!active) return;
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-        target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-      });
-      return () => { active = false; };
-    }
-    window.scrollTo(0, 0);
-  }, [pathname, hash]);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   // Scroll-reveal animations for .scroll-animate elements (honours data-delay)
   useEffect(() => {
@@ -56,17 +42,15 @@ export function usePageBehaviors() {
         return;
       }
       const anchor = e.target.closest('a[href^="#"]');
-      if (anchor) {
-        const id = anchor.getAttribute('href');
-        if (id === '#') return;
-        const target = document.querySelector(id);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-        }
+      if (!anchor || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+          anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
+      const hash = anchor.hash;
+      if (hash && document.getElementById(anchor.hash.slice(1))) {
+        e.preventDefault();
+        navigate({ pathname, search: window.location.search, hash }, { replace: hash === window.location.hash });
       }
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
-  }, []);
+  }, [pathname, navigate]);
 }

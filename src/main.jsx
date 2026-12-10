@@ -11,6 +11,7 @@ import './styles/styles.css';
 import './home/home.css';
 import './styles/site.css';
 import './styles/depth.css';
+import './styles/filled-buttons.css';
 
 if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 

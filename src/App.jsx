@@ -1,55 +1,105 @@
-import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-const Home = lazy(() => import('./pages/Home.jsx'));
-const Shippers = lazy(() => import('./pages/Shippers.jsx'));
-const Carriers = lazy(() => import('./pages/Carriers.jsx'));
-const Services = lazy(() => import('./pages/Services.jsx'));
-const About = lazy(() => import('./pages/About.jsx'));
+import { Component, Suspense, use, useLayoutEffect } from 'react';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import SiteHeader from './components/SiteHeader.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
 import CookieConsent from './consent/CookieConsent.jsx';
 import HomeHelper from './home/HomeHelper.jsx';
-const Terms = lazy(() => import('./pages/Terms.jsx'));
-const Privacy = lazy(() => import('./pages/Privacy.jsx'));
-const Messaging = lazy(() => import('./pages/Messaging.jsx'));
-const Biometric = lazy(() => import('./pages/Biometric.jsx'));
 import ExternalRedirect from './components/ExternalRedirect.jsx';
 import { ThemeContext, useSiteTheme } from './theme/useSiteTheme.js';
+import { pagePath, usePageTransition } from './hooks/usePageTransition.js';
 
-const pages = [
-  ['/', Home, 'index'],
-  ['/shippers', Shippers],
-  ['/carriers', Carriers],
-  ['/services', Services],
-  ['/about', About],
-  ['/terms', Terms],
-  ['/privacy', Privacy],
-  ['/messaging', Messaging],
-  ['/biometric', Biometric],
-];
+// The preload and the route share one import, including its Vite CSS dependency.
+function page(importPage) {
+  let pending, Loaded;
+  const load = () => pending ??= importPage().then(module => (Loaded = module.default));
+  function Page() {
+    const Content = Loaded || use(load());
+    return <Content />;
+  }
+  return { load, Page };
+}
+
+const pages = {
+  '/': page(() => import('./pages/Home.jsx')),
+  '/truck-rate-map.html': page(() => import('./pages/TruckRateMap.jsx')),
+  '/shippers': page(() => import('./pages/Shippers.jsx')),
+  '/carriers': page(() => import('./pages/Carriers.jsx')),
+  '/services': page(() => import('./pages/Services.jsx')),
+  '/about': page(() => import('./pages/About.jsx')),
+  '/terms': page(() => import('./pages/Terms.jsx')),
+  '/privacy': page(() => import('./pages/Privacy.jsx')),
+  '/messaging': page(() => import('./pages/Messaging.jsx')),
+  '/biometric': page(() => import('./pages/Biometric.jsx')),
+};
+
+class PageErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { document.title = 'Page unavailable | Smart Expedite'; }
+  render() {
+    if (this.state.failed) return <main id="main" tabIndex={-1} className="section container">
+      <h1>This page couldn’t load</h1>
+      <a className="sx-text-link" href={this.props.href}>Reload this page</a>
+    </main>;
+    return this.props.children;
+  }
+}
+
+// Runs only after the actual route (or its error message) is in the DOM.
+function Ready({ location, onReady }) {
+  useLayoutEffect(() => { onReady(location); }, [location, onReady]);
+  return null;
+}
+
+function Redirects() {
+  return <Routes>
+    {Object.keys(pages).filter(path => !path.endsWith('.html')).map(path =>
+      <Route key={path} path={(path === '/' ? '/index' : path) + '.html'} element={<Navigate to={path} replace />} />
+    )}
+    <Route path="/contact" element={<Navigate replace to="/about#contact-support" />} />
+    <Route path="/contact.html" element={<Navigate replace to="/about#contact-support" />} />
+    <Route path="/account" element={<ExternalRedirect to="https://www.smartexpedite.app/" />} />
+    <Route path="/account.html" element={<ExternalRedirect to="https://www.smartexpedite.app/" />} />
+    <Route path="/brochure" element={<ExternalRedirect to="/assets/smart-expedite-brochure.pdf" />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>;
+}
+
+function SiteShell({ shown, onReady }) {
+  const home = pagePath(shown) === '/';
+  return <>
+    <div className="sx">
+      <a className="sx-skip" href="#main">Skip to content</a>
+      <SiteHeader />
+      <div className={home ? 'sx sx-home' : 'sx sx-site'}>
+        {home && <div className="sx-home-map" aria-hidden="true" />}
+        <Suspense fallback={null}>
+          <PageErrorBoundary key={pagePath(shown)} href={shown.pathname + shown.search + shown.hash}>
+            <Outlet />
+          </PageErrorBoundary>
+          <Ready location={shown} onReady={onReady} />
+        </Suspense>
+        <SiteFooter />
+      </div>
+    </div>
+    <div className="sx"><HomeHelper /><CookieConsent /></div>
+  </>;
+}
 
 export default function App() {
   const theme = useSiteTheme();
-  return (
-    <ThemeContext.Provider value={theme}>
-    <Suspense fallback={null}>
-      <Routes>
-        {pages.map(([path, Page, legacy]) => [
-          <Route key={path} path={path} element={<Page />} />,
-          // Keep old links like /shippers.html working
-          <Route
-            key={path + '.html'}
-            path={`/${legacy || path.slice(1)}.html`}
-            element={<Navigate to={path} replace />}
-          />,
-        ])}
-        <Route path="/contact" element={<Navigate replace to="/about#contact-support" />} />
-        <Route path="/contact.html" element={<Navigate replace to="/about#contact-support" />} />
-        <Route path="/account" element={<ExternalRedirect to="https://www.smartexpedite.app/" />} />
-        <Route path="/account.html" element={<ExternalRedirect to="https://www.smartexpedite.app/" />} />
-        <Route path="/brochure" element={<ExternalRedirect to="/assets/smart-expedite-brochure.pdf" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
-    <div className="sx"><HomeHelper /><CookieConsent /></div>
-    </ThemeContext.Provider>
-  );
+  const requested = useLocation();
+  const destination = pages[pagePath(requested)];
+  const { shown, onReady } = usePageTransition(destination);
+  return <ThemeContext.Provider value={theme}>
+    {!destination && <Redirects />}
+    <Routes location={shown}>
+      <Route element={<SiteShell shown={shown} onReady={onReady} />}>
+        {Object.entries(pages).map(([path, { Page }]) =>
+          <Route key={path} path={path} element={<Page />} />
+        )}
+        <Route path="*" element={<></>} />
+      </Route>
+    </Routes>
+  </ThemeContext.Provider>;
 }

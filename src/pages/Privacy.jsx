@@ -13,19 +13,8 @@ export default function Privacy() {
       <section className="pt-hero" style={{ paddingBottom: '3rem' }}>
         <div className="container">
           <div className="text-center">
-            <div className="scroll-animate">
-              <p className="section-label" style={{ color: 'var(--muted-foreground)' }}>
-                Legal
-              </p>
-            </div>
-            <div className="scroll-animate" data-delay="100">
-              <h1>Privacy Policy</h1>
-            </div>
-            <div className="scroll-animate" data-delay="200">
-              <p style={{ maxWidth: '60ch', margin: '0 auto' }}>
-                How we collect, use, share and protect your information.
-              </p>
-            </div>
+            <h1>Privacy Policy</h1>
+            <p className="sx-hero-brief">How we collect, use, share and protect your information.</p>
           </div>
         </div>
       </section>

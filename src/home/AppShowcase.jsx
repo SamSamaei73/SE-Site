@@ -24,8 +24,8 @@ export default function AppShowcase() {
   return (
     <section className="sx-apps" id="apps" aria-labelledby="apps-title">
       <div className="sx-wrap">
-        <h2 id="apps-title" className="sx-h2 sx-center">Get the Full Experience in Our Apps</h2>
-        <p className="sx-lede sx-center">Post and follow shipments as a shipper, or manage vehicles and loads as a carrier. Same account on the web, iPhone and Android.</p>
+        <h2 id="apps-title" className="sx-h2 sx-center">Smart Expedite mobile apps</h2>
+        <p className="sx-lede sx-center">Use your existing Smart Expedite account on iPhone or Android.</p>
         <div className="sx-apps-grid">
           <figure className="sx-phone">
             <img src="/assets/home/app-shipper.webp" alt="Smart Expedite app for shippers: home screen with Create Shipment, Track Shipment and an active load awaiting delivery review" width={shipper.width} height={shipper.height} loading="lazy" decoding="async" />

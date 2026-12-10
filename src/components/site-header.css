@@ -19,6 +19,17 @@
   margin: 0 auto;
   border-radius: 999px;
   isolation: isolate;
+  overflow: visible;
+  border: 1px solid transparent;
+}
+
+/* Only the glass is composited and rounded. The artwork can overhang its edges. */
+.sx-hdr-glass {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
   /* Glass: low-opacity white with a faint green cast; the scene stays visible behind it. */
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .46) 0%, rgba(240, 250, 243, .3) 52%, rgba(226, 244, 232, .36) 100%);
@@ -32,12 +43,23 @@
     0 14px 34px -16px rgba(6, 30, 17, .5);
 }
 /* Upper reflection and a small warm glint low on the right. */
-.sx-hdr::before, .sx-hdr::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }
-.sx-hdr::before { background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 48%); inset: 1px 24px auto; height: 50%; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%; opacity: .75; }
-.sx-hdr::after { background: radial-gradient(60% 120% at 82% 115%, rgba(255, 190, 110, .16), transparent 60%), radial-gradient(45% 140% at 18% -20%, rgba(120, 220, 150, .16), transparent 60%); }
+.sx-hdr-glass::before, .sx-hdr-glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; }
+.sx-hdr-glass::before { background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 48%); inset: 1px 24px auto; height: 50%; border-radius: 999px 999px 40% 40% / 999px 999px 100% 100%; opacity: .75; }
+.sx-hdr-glass::after { background: radial-gradient(60% 120% at 82% 115%, rgba(255, 190, 110, .16), transparent 60%), radial-gradient(45% 140% at 18% -20%, rgba(120, 220, 150, .16), transparent 60%); }
 
-/* Decorative objects: never take clicks. */
-.sx-hdr-van, .sx-hdr-pallet { position: absolute; z-index: 2; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 6px 6px rgba(6, 30, 17, .16)); }
+/* The original cutouts sit below the navigation and extend past the glass edge. */
+.sx-hdr > :is(.sx-hdr-van, .sx-hdr-pallet) {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  transform: none;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 6px 6px rgba(6, 30, 17, .16));
+}
 .sx-hdr-van { left: -18px; bottom: -10px; width: 124px; }
 .sx-hdr-pallet { right: -12px; bottom: -10px; width: 74px; }
 
@@ -73,11 +95,9 @@
 }
 .sx-hdr-link:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
 .sx-hdr-link[aria-current='page'] {
-  color: #fff; text-shadow: 0 1px 1px rgba(0, 40, 15, .35);
-  background: linear-gradient(180deg, rgba(52, 170, 84, .94), rgba(22, 112, 48, .95));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(0, 40, 15, .25), 0 6px 14px -7px rgba(18, 110, 44, .75);
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 #ffffff54, 0 6px 14px -7px rgba(18, 110, 44, .75);
 }
-.sx-hdr-link[aria-current='page']:hover { background: linear-gradient(180deg, rgba(60, 182, 93, .96), rgba(24, 120, 52, .96)); }
 .sx-hdr-link:focus-visible, .sx-hdr-logo:focus-visible, .sx-hdr-menu-btn:focus-visible {
   outline: 2px solid #fff; outline-offset: 2px;
   box-shadow: 0 0 0 5px #1d7a33;
@@ -92,7 +112,6 @@
 }
 .sx-hdr-menu-btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .6), 0 6px 14px -7px rgba(29, 150, 66, .7); }
 .sx-hdr-menu-btn:active { transform: scale(.95); }
-.sx-hdr-menu-btn[aria-expanded='true'] { color: #fff; background: linear-gradient(180deg, rgba(52, 170, 84, .94), rgba(22, 112, 48, .95)); }
 
 /* Menu panel: the same glass, under the capsule. */
 .sx-hdr-panel {
@@ -118,7 +137,7 @@
 
 /* Night: the glass picks up a touch more frost so the dark logo and labels stay legible
    over the dark scene; the renders sit a little lower in brightness. */
-[data-theme='night'] .sx-hdr {
+[data-theme='night'] .sx-hdr-glass {
   background: linear-gradient(180deg, rgba(232, 244, 236, .66) 0%, rgba(210, 232, 218, .54) 55%, rgba(200, 226, 210, .58) 100%);
   -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.15);
   backdrop-filter: blur(16px) saturate(1.5) brightness(1.15);
@@ -145,7 +164,7 @@
   .sx-hdr-pallet { width: 48px; right: -8px; bottom: -7px; }
   .sx-hdr-logo { margin: 0 12px; }
   .sx-hdr-logo img { width: 66px; }
-  .sx-hdr::before { inset: 1px 18px auto; }
+  .sx-hdr-glass::before { inset: 1px 18px auto; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .sx { --hdr-top: 8px; --hdr-h: 52px; }
@@ -163,20 +182,11 @@
   .sx-hdr-panel { animation: none; }
 }
 
-/* Home: hidden while browsing the body. visibility removes the links from clicks and the tab order. */
-.sx-hdr { transition: opacity .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0s; }
-.sx-header.is-away .sx-hdr { opacity: 0; transform: translateY(-14px); visibility: hidden; pointer-events: none; transition: opacity .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s; }
-@media (prefers-reduced-motion: reduce) {
-  .sx-hdr, .sx-header.is-away .sx-hdr { transition: opacity .01s linear, visibility 0s linear; transform: none; }
-}
-
 .sx-header .sx-hdr-login {
   display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
-  padding:8px 15px; min-height:36px; border:1px solid #235e45; border-radius:999px;
-  color:#fff; background:linear-gradient(155deg,#246a47,#104a32);
+  padding:8px 15px; min-height:36px; border:1px solid transparent; border-radius:999px;
+  text-shadow:none;
   box-shadow:inset 0 1px 0 #ffffff54,0 4px 9px -4px #174d3480;
   font:700 .85rem/1.2 var(--font-body); text-decoration:none;
 }
-[data-theme='night'] .sx-header .sx-hdr-login { border-color:#77cda1; background:linear-gradient(155deg,#24583c,#113c2a); color:#f5fff9; }
 .sx-hdr-panel-actions .sx-hdr-login { border-radius:12px; min-height:44px; flex:1; }
-@media (hover:hover) and (pointer:fine) { .sx-header .sx-hdr-login:hover { background:#165b3a; } }

@@ -1,0 +1,8 @@
+a.sx-linkedin-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; border-radius: 6px; vertical-align: middle;
+}
+.sx-linkedin-link img { display: block; width: 22px; height: 22px; flex-shrink: 0; }
+.sx-linkedin-link:hover { background: rgb(10 102 194 / .10); }
+.sx-linkedin-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#map-cookie-settings .sx-linkedin-link { margin-inline-end: 1rem; color: inherit; }

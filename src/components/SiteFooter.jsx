@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import LinkedInLink from './LinkedInLink.jsx';
 import { CookieSettingsButton } from '../consent/CookieConsent.jsx';
 import { APP_STORE_URL, GOOGLE_PLAY_URL, WEB_APP_URL } from '../home/links.js';
 
@@ -49,16 +50,29 @@ export default function SiteFooter() {
             </Link>
             <p className="sx-footer-tag sx-slogan"><span>Direct</span><span>Transparent</span><span>Secure</span></p>
             <p>Smart Expedite Marketplace connects shippers, freight forwarders and 3PLs with carriers running cargo vans and straight trucks.</p>
+            <address className="sx-footer-contact">
+              <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>
+              <a href="tel:+13313007200">+1 (331) 300-7200</a>
+            </address>
             <div className="sx-footer-apps">
               <a href={WEB_APP_URL}>Open Web App</a>
-              <a href={APP_STORE_URL} rel="noopener">App Store</a>
-              <a href={GOOGLE_PLAY_URL} rel="noopener">Google Play</a>
+              <div className="sx-footer-badges">
+                <a href={APP_STORE_URL}>
+                  <img className="sx-footer-apple-badge" src="/assets/store-badges/app-store.svg" width="120" height="40" alt="Download Smart Expedite on the App Store" />
+                </a>
+                <a href={GOOGLE_PLAY_URL}>
+                  <img src="/assets/store-badges/google-play.png" width="646" height="250" alt="Get Smart Expedite on Google Play" />
+                </a>
+              </div>
             </div>
           </div>
           {COLUMNS.map(c => (
             <nav key={c.title} className="sx-footer-col" aria-label={c.title}>
               <h2>{c.title}</h2>
-              <ul>{c.links.map(([label, to]) => <li key={label}><Link to={to}>{label}</Link></li>)}</ul>
+              <ul>
+                {c.links.map(([label, to]) => <li key={label}><Link to={to}>{label}</Link></li>)}
+                {c.title === 'Company' && <li><LinkedInLink>LinkedIn</LinkedInLink></li>}
+              </ul>
             </nav>
           ))}
         </div>
