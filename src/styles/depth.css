@@ -79,6 +79,7 @@
 .sx-site main > :not(.hero) :is(.equipment-img-card,.stat-item) { border-color:var(--relief-line); box-shadow:var(--relief-shadow); }
 .sx-site .grid > *, .sx-legal-layout > * { min-width:0; }
 .sx-legal-layout { overflow-wrap:anywhere; }
+.sx-contact-quick { margin-top:1.5rem; border-top:1px solid var(--line); padding-top:1rem; }
 .sx-contact-card { max-width: 48rem; margin: 0 auto; padding: clamp(18px, 4vw, 32px); }
 .sx-contact-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
 .sx-contact-social .sx-linkedin-link { align-items: flex-start; gap: 1rem; }

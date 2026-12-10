@@ -9,7 +9,7 @@ const paths = {
 
 export default function DetailList({ items }) {
   return <dl className="sx-detail-list">
-    {items.map(([icon, title, description]) => <div key={title}>
+    {items.map(([icon, title, description, anchor]) => <div key={title} id={anchor}>
       <dt><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[icon]} /></svg>{title}</dt>
       <dd>{description}</dd>

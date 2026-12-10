@@ -50,7 +50,7 @@
 .sx-site .hero-ticker * { color: rgba(255, 255, 255, .9) !important; }
 
 /* Text-led page headers (About, Contact, policies): the homepage's warm morning band. */
-.sx-site .pt-hero { padding: clamp(56px, 7vw, 96px) 0 clamp(40px, 5vw, 64px) !important; background: linear-gradient(180deg, #fbf7ec, var(--background)); border-bottom: 1px solid var(--line); }
+.sx-site .pt-hero { padding: calc(var(--hdr-clear) + clamp(12px, 2vw, 24px)) 0 clamp(40px, 5vw, 64px) !important; background: linear-gradient(180deg, #fbf7ec, var(--background)); border-bottom: 1px solid var(--line); }
 [data-theme='night'] .sx-site .pt-hero { background: linear-gradient(180deg, #0f1b15, var(--background)); }
 
 /* ---------------------------------------------------------------- components */
@@ -90,7 +90,7 @@
 .sx-legal-layout > .sx-legal-body { min-width: 0; }
 .sx-legal .legal-content { max-width: 72ch; margin: 0; padding: 0; }
 .sx-legal .legal-content p, .sx-legal .legal-content li { font-size: 1.0625rem; line-height: 1.75; color: var(--text); }
-.sx-legal .legal-content :is(h2, h3) { scroll-margin-top: calc(var(--hdr-clear) + 12px); }
+.sx-legal .legal-content :is(h2, h3, p[id]) { scroll-margin-top: calc(var(--hdr-clear) + 12px); }
 .sx-legal .legal-content h2 { margin-top: 2.6em; padding-top: 1.2em; border-top: 1px solid var(--line); }
 .sx-legal .legal-content h3 { margin-top: 2em; font-size: 1.2rem; }
 .sx-toc { position: sticky; top: calc(var(--hdr-clear) + 12px); align-self: start; max-height: calc(100vh - 120px); overflow: auto; padding: 18px 18px 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); font-size: 14px; }
@@ -109,9 +109,9 @@
 .sx-footer { background: #0e2116; color: #cfe0d3; padding: 64px 0 28px; }
 [data-theme='night'] .sx-footer { background: #07100b; border-top: 1px solid #1d3124; }
 .sx-footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
-.sx-footer-logo { display: inline-block; background: #f3f6f2; border-radius: 12px; padding: 8px 12px; line-height: 0; }
+.sx-footer-logo { display: block; width: fit-content; background: #f3f6f2; border-radius: 12px; padding: 8px 12px; line-height: 0; }
 .sx-footer-logo img { width: 96px; height: auto; }
-.sx-footer-tag { margin: 16px 0 6px; font: 600 15px var(--font-display, 'Space Grotesk', sans-serif); letter-spacing: .06em; color: #9be3a9 !important; }
+.sx-footer .sx-footer-tag { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .2em .8em; margin: 14px 0 6px; font: 600 15px/1.45 var(--font-display, 'Space Grotesk', sans-serif); letter-spacing: .06em; color: #9be3a9 !important; }
 .sx-footer p { color: #b9ccbf; font-size: 14.5px; line-height: 1.65; max-width: 44ch; margin: 0; }
 .sx-footer-apps { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
 .sx-footer-badges { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -199,7 +199,7 @@
 .sx-detail-list dt { display: flex; align-items: center; gap: 9px; font: 700 1.04rem/1.3 var(--font-display); }
 .sx-detail-list svg { color: var(--relief-accent); flex: none; }
 .sx-detail-list dd { margin: 7px 0 0 30px; color: var(--muted); line-height: 1.55; }
-.sx-site .sx-scan[id], .sx-site .sx-scan [id] { scroll-margin-top: var(--hdr-clear); }
+.sx-site .sx-leader[id], .sx-site #shipper-price-title, .sx-site .sx-scan[id], .sx-site .sx-scan [id] { scroll-margin-top: var(--hdr-clear); }
 .sx-site .sx-payout-notes { font-size: .94rem; margin: 18px auto 0; }
 .sx-site .sx-hero-brief { max-width: 58ch; margin: 12px auto 24px; }
 .sx-scan details { padding-block: 12px; border-top: 1px solid var(--relief-line); }
@@ -207,3 +207,11 @@
 .sx-scan details p { margin: 8px 0 0; }
 .sx-rate-map-tool { padding-top: var(--hdr-clear); background: #101915; }
 .sx-rate-map-tool iframe { display: block; width: 100%; border: 0; }
+
+.sx-speed-intro { margin-bottom: 2rem; }
+.sx-site .sx-speed-intro .section-label { display: block; }
+.sx-speed-intro p { margin-inline: auto; }
+.sx-speed-services { margin-bottom: 1.5rem; }
+.sx-speed-services .card:last-child { grid-column: 1 / -1; }
+.sx-site .sx-speed-subtitle { color: var(--relief-accent); font-weight: 600; margin-bottom: 1rem; }
+.sx-speed-services .feature-list { margin-block: 1rem; }

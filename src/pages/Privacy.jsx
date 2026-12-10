@@ -65,10 +65,10 @@ export default function Privacy() {
               required.
             </p>
             <p>
-              Contact support@smartexpedite.com, call (331) 300-7200, or write to Privacy, Smart Expedite Inc., 535
+              Contact <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>, call <a href="tel:+13313007200">(331) 300-7200</a>, or write to Privacy, Smart Expedite Inc., 535
               Duane Street, Suite 100, Glen Ellyn, IL 60137. Identify a privacy request in your message; do not send a
               Social Security number, bank account number or identification image in ordinary email. Privacy and
-              deletion requests may be made through Support, the published account-deletion page or the App's
+              deletion requests may be made through Support, the published <a href="https://smartexpedite.app/account-deletion">account-deletion page</a> or the App's
               privacy/account settings. Device permissions can also be changed in device settings. You do not need to
               reinstall the App to make a web or Support request.
             </p>
@@ -497,9 +497,9 @@ export default function Privacy() {
               publicly in readable HTML, from the App’s settings and from its store listing.
             </p>
             <p>
-              Privacy contact: support@smartexpedite.com; (331) 300-7200; Privacy, Smart Expedite Inc., 535 Duane
-              Street, Suite 100, Glen Ellyn, IL 60137. Use the App’s privacy controls or the published web
-              account-deletion page to request deletion. You may contact Support without reinstalling the App.
+              Privacy contact: <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>; <a href="tel:+13313007200">(331) 300-7200</a>; Privacy, Smart Expedite Inc., 535 Duane
+              Street, Suite 100, Glen Ellyn, IL 60137. Use the App’s privacy controls or the published web{' '}
+              <a href="https://smartexpedite.app/account-deletion">account-deletion page</a> to request deletion. You may contact Support without reinstalling the App.
             </p>
             <h3 id="mobile-application-privacy-policy-2-app-information-uses-and-recipients">
               2 App information uses and recipients
@@ -685,7 +685,7 @@ export default function Privacy() {
               business users are not assumed categorically exempt.
             </p>
             <p>
-              Account deletion can be initiated inside the App and through the publicly available deletion web page. It
+              Account deletion can be initiated inside the App and through the publicly available <a href="https://smartexpedite.app/account-deletion">deletion web page</a>. It
               terminates ordinary account access and optional collection, triggers associated-data
               deletion/de-identification, and revokes applicable login/push tokens. It does not merely deactivate the
               account. We may retain the limited legal, tax, transaction and claim records below, explain applicable
@@ -737,8 +737,8 @@ export default function Privacy() {
             <p>Smart Expedite Inc.</p>
             <p>
               You may request access, correction, deletion, a portable copy, withdrawal of consent or review of your
-              Smart Expedite information through the App, the account-deletion page or Support. Contact
-              support@smartexpedite.com or (331) 300-7200. You do not need an active account or to reinstall the App to
+              Smart Expedite information through the App, the <a href="https://smartexpedite.app/account-deletion">account-deletion page</a> or Support. Contact{' '}
+              <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a> or <a href="tel:+13313007200">(331) 300-7200</a>. You do not need an active account or to reinstall the App to
               contact us.
             </p>
             <p>
@@ -749,7 +749,7 @@ export default function Privacy() {
             </p>
             <div className="legal-footer">
               <p className="legal-updated">
-                Questions about this document? Contact{' '}
+                Questions about this document? Contact{' '}{' '}
                 <a href="mailto:legal@smartexpedite.com" className="text-emerald">
                   legal@smartexpedite.com
                 </a>

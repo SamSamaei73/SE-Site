@@ -48,8 +48,8 @@ export default function Messaging() {
             </p>
             <p>
               Reply STOP to stop consent-based automated texts, or contact Support with another clear request. Reply
-              HELP or contact support@smartexpedite.com or (331) 300-7200 for assistance. Alternative operational
-              contact is available through the App or Support. See the Privacy Policy and the specific enrollment notice
+              HELP or contact <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a> or <a href="tel:+13313007200">(331) 300-7200</a> for assistance. Alternative operational
+              contact is available through the App or Support. See the <Link to="/privacy">Privacy Policy</Link> and the specific enrollment notice
               for information use and your consent choices.
             </p>
             <p>

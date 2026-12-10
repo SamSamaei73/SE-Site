@@ -2,24 +2,29 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import { useRouteMeta } from '../seo/useRouteMeta.js';
 
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button';
+import CarrierBenefits from '../components/CarrierBenefits.jsx';
+import ComparisonCard from '@/components/ui/card-21';
+import VitraPricing from '@/components/ui/vitra-glass-pricing';
 import DetailList from '../components/DetailList.jsx';
 import { CARRIER_REGISTER_URL } from '../home/links.js';
-import MetricRing from '../components/MetricRing.jsx';
 import '../styles/freight-progress.css';
 
-const COMPARISON = [
-  ['Unclear carrier payout', 'Review your rate and payout before accepting.'],
-  ['Hidden broker margins', 'Review the disclosed platform fee separately from any optional payout fee.'],
-  ['Freight passed between brokers', 'Submit your offer directly to the shipper.'],
-  ['Limited payment options', 'Choose a payout schedule for each load.'],
-  ['Separate factoring paperwork', 'Upload documents in the platform.'],
-  ['Multiple dispatch contacts', 'Contact one operations team, 24/7.'],
-];
-
+// Carrier Operating Agreement v14, §§5.1–5.5. Net examples use $1,000 payable
+// after approved adjustments and before the optional accelerated-payment fee.
 const PAYOUTS = [
-  { name: 'Standard Pay', time: 'Alternate Thursdays', fee: '0%', net: '$1,000' },
-  { name: 'ExpressPay', time: 'Weekly on Thursday', fee: '1.5%', net: '$985' },
-  { name: 'SuperFastPay', time: 'Within one banking business day', fee: '3%', net: '$970' },
+  {
+    name: 'Standard Pay', schedule: 'Biweekly Thursday runs', fee: '0%', net: '$1,000',
+    terms: ['Default plan at booking', 'Every other Thursday from September 24, 2026', 'Payment Ready cutoff: Wednesday at 5 p.m. Central'],
+  },
+  {
+    name: 'SuperFast Pay', schedule: 'Within one Business Day', fee: '3%', net: '$970', featured: true,
+    terms: ['Initiated after completed drop-off and approval', 'No weekly cutoff', 'Weekends and Federal Reserve banking holidays excluded'],
+  },
+  {
+    name: 'ExpressPay', schedule: 'Weekly Thursday runs', fee: '1.5%', net: '$985',
+    terms: ['Optional election at booking', 'Payment initiated every eligible Thursday', 'Payment Ready cutoff: Wednesday at 5 p.m. Central'],
+  },
 ];
 
 export default function Carriers() {
@@ -45,40 +50,26 @@ export default function Carriers() {
         <div className="container">
           <h2 id="features">Working with Smart Expedite</h2>
           <p>Review your offered rate, applicable platform fee and net compensation in your account.</p>
-          <table className="sx-freight-comparison" aria-labelledby="features">
-            <thead><tr><th scope="col">What carriers deal with today</th><th scope="col">What Smart Expedite changes</th></tr></thead>
-            <tbody>{COMPARISON.map(([problem, solution]) => <tr key={problem}>
-              <th scope="row">{problem}</th>
-              <td><span className="sx-comparison-arrow" aria-hidden="true">→</span>{solution}</td>
-            </tr>)}</tbody>
-          </table>
+          <CarrierBenefits />
+          <ComparisonCard />
         </div>
       </section>
-      <section id="payment-options" className="section sx-scan sx-map-wash">
+      <section className="section sx-scan"><div className="container">
+        <h2>Factoring Headaches vs. Simple Smart Expedite Pay</h2>
+        <table className="sx-freight-comparison">
+          <thead><tr><th scope="col">Traditional Factoring</th><th scope="col">Smart Expedite</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">You send invoices manually</th><td>Paperwork stays in the platform</td></tr>
+            <tr><th scope="row">Customer collection</th><td>We handle customer collection</td></tr>
+          </tbody>
+        </table>
+        <a className="sx-text-link" href="#payment-options">See Payout Options</a>
+      </div></section>
+      <section id="equipment" className="section sx-scan sx-carrier-equipment lm-chrome">
         <div className="container">
-          <h2>Carrier payout options</h2>
-          <p>Standard Pay is the default. These examples show what you receive on $1,000 of payable compensation after approved adjustments.</p>
-          <div className="grid md-grid-3 gap-5">
-            {PAYOUTS.map(plan => <div className="card text-center" key={plan.name}>
-              <h3>{plan.name}</h3>
-              <p>{plan.time}</p>
-              <MetricRing id={'payout-' + plan.name} value={plan.fee} />
-              <p>Payout fee</p>
-              <strong>You receive {plan.net}</strong>
-            </div>)}
-          </div>
-          <p className="sx-payout-notes">Schedules show when payment is initiated after readiness. Bank settlement can take longer.</p>
-          <details><summary>Payment readiness, cutoffs and exceptions</summary>
-            <p>Payment readiness requires valid proof of delivery, the load’s required documents, lawful departure, verified payment instructions, any required confirmations and no applicable hold.</p>
-            <p>Standard and Express runs close Wednesday at 5 p.m. Central. Amounts ready after cutoff move to the next eligible run. Payment is initiated by 5 p.m. Central on the run date, or the next banking business day for a Federal Reserve holiday. SuperFast Pay has no weekly cutoff.</p>
-            <p>Optional fees apply once to the compensation being accelerated. Check the fee and expected initiation date when choosing a plan. Approved compensation cannot be withheld solely because a shipper has not paid. Claims, fraud, damage, missing paperwork and contract violations can affect payment under your accepted carrier agreement.</p>
-          </details>
-        </div>
-      </section>
-      <section id="equipment" className="section sx-scan">
-        <div className="container">
-          <h2>Carrier equipment</h2>
-          <p>Confirm load fit and the agreed rate for the specific vehicle before accepting.</p>
+          <p className="section-label">Equipment We Need</p>
+          <h2>We Need Your<br />Equipment</h2>
+          <p>From cargo vans to 26-foot box trucks, we have high-paying loads for all expedited equipment types.</p>
           <div className="grid md-grid-2 lg-grid-4 gap-5">
             <div className="scroll-animate">
               <div className="equipment-img-card">
@@ -129,10 +120,56 @@ export default function Carriers() {
             <p className="text-muted" style={{ marginBottom: '1rem' }}>
               Have different equipment? We may still have loads for you.
             </p>{' '}
-            <Link to="/about#contact-support" className="btn btn-secondary">
-              Contact Us About Your Equipment
-            </Link>
+            <LiquidMetalButton to="/about#contact-support" label="Contact Us About Your Equipment" />
           </div>
+        </div>
+      </section>
+      <section id="requirements" className="section sx-scan">
+        <div className="container">
+          <h2>What You Need to Join</h2>
+          <p>Minimum coverage is $1 million in auto liability and $100,000 in cargo insurance. Specialized freight may require more. Conditional and unsatisfactory safety ratings are ineligible.</p>
+          <p>Six months of active authority is normally required. Newer carriers can request individual review.</p>
+          <p>Have your MC/DOT number, equipment details, insurance certificates and current W-9 ready.</p>
+        </div>
+      </section>
+      <section id="payment-options" className="section sx-scan sx-map-wash" aria-labelledby="payout-heading">
+        <div className="container">
+          <div className="sx-payout-intro text-center">
+            <p className="section-label">Payment Options</p>
+            <h2 id="payout-heading">Get Paid <span className="text-emerald">Your Way</span></h2>
+            <p>Choose a payment plan for each load at booking. Review the fee and expected initiation date before confirming.
+              Contact Support to request a later change.</p>
+          </div>
+          <VitraPricing payouts={PAYOUTS} applicationUrl={CARRIER_REGISTER_URL} />
+          <div className="grid md-grid-3 gap-5 sx-payout-terms">
+            <div className="card"><h3>Thursday runs</h3>
+              <p>If an amount misses the Wednesday cutoff, it moves to the next eligible run for that plan.
+                Smart Expedite initiates payment by 5 p.m. Central on the run date. A Federal Reserve banking holiday
+                moves initiation to the next Business Day. The original cutoff and recurring cycle stay the same.</p>
+            </div>
+            <div className="card"><h3>When a load is Payment Ready</h3>
+              <p>Smart Expedite must receive a complete, valid signed proof of delivery and the required load documents.
+                The Good to Go or lawful departure condition must be met, payment instructions verified, and any reasonably
+                required shipper, customer, consignee or other third-party approval received. No documented hold may
+                apply to the amount. Routine internal review does not restart the clock.</p>
+            </div>
+            <div className="card"><h3>When funds reach your bank</h3>
+              <p>The schedule tells you when Smart Expedite sends a valid payment instruction.
+                Posting depends on the payment method, provider and bank. Business Days exclude weekends and
+                Federal Reserve banking holidays.</p>
+            </div>
+          </div>
+          <details><summary>Payment fees, holds and exceptions</summary>
+            <p>The optional fee applies once to each dollar accelerated. A later installment incurs a fee only on newly
+              payable compensation. The platform shows the calculation and net amount.</p>
+            <p>Earned, undisputed amounts remain payable. Payment for completed transportation does not depend on
+              shipper payment. Truck ordered but not used (TONU) has a separate shipper-recovery condition. A documented
+              cargo claim, damage, suspected fraud, missing paperwork or material breach can affect the amount held.</p>
+            <p>If Smart Expedite is responsible for a delay of more than two Business Days beyond the applicable
+              accelerated-payment deadline, it refunds or credits the accelerated-payment fee. Incomplete documents,
+              reasonably required third-party approval, valid holds, and banking or provider issues outside
+              Smart Expedite’s reasonable control are excluded.</p>
+          </details>
         </div>
       </section>
       <section id="apply" className="section sx-scan">
@@ -143,8 +180,6 @@ export default function Carriers() {
             ['check', '2. Complete verification', 'We check authority, insurance and FMCSA safety status before activation.'],
             ['truck', '3. Quote loads', 'Once approved, review available shipments and offer your rate.'],
           ]} />
-          <p>Minimum coverage is $1 million in auto liability and $100,000 in cargo insurance. Specialized freight may require more. Conditional and unsatisfactory safety ratings are ineligible.</p>
-          <p>Six months of active authority is normally required. Newer carriers can request individual review.</p>
           <div className="btn-group">
             <a href={CARRIER_REGISTER_URL} className="btn btn-primary">Create Carrier Account</a>
             <a href="mailto:carriers@smartexpedite.com" className="btn btn-secondary">Email Carrier Relations</a>
@@ -154,11 +189,26 @@ export default function Carriers() {
       <section className="section sx-scan">
         <div className="container">
           <h2>Carrier questions</h2>
+          <details><summary>How does pricing and bidding work?</summary><p>Review the shipment and submit your proposed rate. The shipper compares offers before selecting a carrier.</p></details>
+          <details><summary>Do I still need a factoring company?</summary><p>No separate factoring submission. Upload the required documents and <a href="#payment-options">review payment readiness, cutoffs and exceptions</a>.</p></details>
+          <details><summary>What if I'm a newer carrier with less than 6 months authority?</summary><p>We evaluate newer carriers on a case-by-case basis. <Link to="/about#contact-support">Contact carrier relations</Link> to discuss your situation.</p></details>
+          <details><summary>How does SuperFast Pay work exactly?</summary><p>After completed drop-off and approval, Smart Expedite initiates payment within one Business Day. <a href="#payment-options">Review the fee, readiness requirements and bank posting details.</a></p></details>
+          <details><summary>What equipment and load types do you support?</summary><p>Typical freight is time-critical: same-day and next-day expedite, JIT and line-down manufacturing runs, AOG and critical parts, and emergency recovery. <a href="#equipment">See carrier equipment.</a></p></details>
+          <details><summary>What support is available if I have issues on the road?</summary><p><Link to="/about#contact-support">Contact operations</Link> for help with routing questions or delivery issues.</p></details>
+          <details><summary>What are the insurance and authority requirements to join?</summary><p><a href="#requirements">Review the application requirements</a> before applying.</p></details>
           <details><summary>Is there a minimum load commitment?</summary><p>No. Choose the loads that fit your equipment and schedule.</p></details>
           <details><summary>Can I negotiate my offer?</summary><p>Yes. You can discuss the rate with the shipper until an offer is accepted.</p></details>
           <details><summary>How are handoffs verified?</summary><p>A shipment verification code confirms driver identity at pickup and delivery.</p></details>
         </div>
       </section>
+      <section className="section sx-scan"><div className="container">
+        <h2>Ready to Start Hauling?</h2>
+        <p>Carrier onboarding includes MC/DOT verification, insurance, equipment, and lane preferences.</p>
+        <div className="btn-group">
+          <a href={CARRIER_REGISTER_URL} className="btn btn-primary">Create Carrier Account</a>
+          <Link to="/about#contact-support" className="btn btn-secondary">Contact Us</Link>
+        </div>
+      </div></section>
     </Layout>
   );
 }

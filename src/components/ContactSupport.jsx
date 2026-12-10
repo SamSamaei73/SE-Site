@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { SIGN_IN_URL } from '../home/links.js';
 import LinkedInLink from './LinkedInLink.jsx';
 
 export default function ContactSupport() {
@@ -65,6 +67,13 @@ export default function ContactSupport() {
               </LinkedInLink>
             </div>
           </div>
+          <nav className="sx-contact-quick" aria-label="Contact quick links">
+            <h3>Quick Links</h3>
+            <div className="btn-group">
+              <Link to="/shippers">For Shippers</Link><Link to="/carriers">For Carriers</Link>
+              <Link to="/about#reviews">Reviews</Link><Link to="/#quote">Get a Quote</Link><a href={SIGN_IN_URL}>Account Login</a>
+            </div>
+          </nav>
         </div>
       </div>
     </section>

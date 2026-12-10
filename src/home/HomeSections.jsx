@@ -147,6 +147,14 @@ export function JourneySections() {
 export function AfterSections() {
   return (
     <>
+      <section className="sx-band" aria-labelledby="spreads-title">
+        <div className="sx-wrap">
+          <p className="sx-eyebrow">Pricing Transparency</p>
+          <h2 id="spreads-title" className="sx-h2">No Hidden Broker Spreads</h2>
+          <p>Service fees are disclosed, and pricing is designed to reflect the real costs of verification, oversight, and time-critical coordination.</p>
+          <Link to="/shippers#shipper-price-title" className="sx-text-link">See Exactly What You Pay</Link>
+        </div>
+      </section>
       <section id="industries" className="sx-band sx-industries" aria-labelledby="industries-title">
         <div className="sx-wrap sx-industries-inner">
           <h2 id="industries-title" className="sx-h2">Built for time-sensitive operations</h2>

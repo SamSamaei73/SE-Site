@@ -4,6 +4,7 @@ import { useRouteMeta } from '../seo/useRouteMeta.js';
 import MetricRing from '../components/MetricRing.jsx';
 import '../styles/freight-progress.css';
 import ShipmentTimeline from '../components/ShipmentTimeline.jsx';
+import InquiryButton from '../components/InquiryButton.jsx';
 import DetailList from '../components/DetailList.jsx';
 import { PREVIEW_POLICY } from '../home/indicativePricing.js';
 
@@ -32,7 +33,7 @@ export default function Shippers() {
         <div className="hero-glow" />
         <div className="container" style={{ position: 'relative', zIndex: '3' }}>
           <div style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center', padding: '4rem 0' }}>
-            <h1>Expedited freight for shippers</h1>
+            <h1>Request offers for your next expedited shipment.</h1>
             <p className="sx-hero-brief">Request offers from verified carriers and compare the full price before you book.</p>
             <div className="scroll-animate" data-delay="300">
               <div className="btn-group justify-center">
@@ -80,6 +81,8 @@ export default function Shippers() {
             ['route', 'Shipment updates', 'See pickup, transit and delivery status in your account.'],
             ['check', 'Verified handoffs', 'The driver verifies identity at pickup and delivery.'],
             ['document', 'Shipment documents', 'Review the bill of lading, delivery photos and proof of delivery.'],
+            ['document', 'Rate confirmations', 'Keep the agreed shipment terms with the bill of lading and proof of delivery.'],
+            ['truck', 'Verified Carrier Network', <Link to="/about#broker-authority">Verify our broker authority and review our carrier checks.</Link>],
             ['clock', '24/7 dispatch', 'Contact operations about delays or a change at the dock.'],
           ]} />
         </div>
@@ -99,6 +102,14 @@ export default function Shippers() {
           <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
         </div>
       </section>
+      <section className="section sx-scan"><div className="container">
+        <h2>Ship with Transparency</h2>
+        <div className="btn-group">
+          <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
+          <Link to="/about#contact-support" className="btn btn-secondary">Contact Operations</Link>
+          <InquiryButton topic="Recurring lanes" prompt="Pickup regions, frequency and equipment">Discuss recurring lanes</InquiryButton>
+        </div>
+      </div></section>
     </Layout>
   );
 }

@@ -72,16 +72,14 @@ export default function Home() {
 
           <figure className="sx-handover">
             <div className="sx-handover-frame">
-              <img src="/assets/home/scene/receiving-photos-1280.webp"
-                srcSet="/assets/home/scene/receiving-photos-640.webp 640w, /assets/home/scene/receiving-photos-1280.webp 1280w"
-                sizes="(max-width: 759px) 84vw, min(66vw, 880px)"
-                width="1280" height="853" loading="lazy" decoding="async"
-                alt="A driver in a yellow reflective vest uses a smartphone to photograph palletized cartons in the marked receiving area of a warehouse." />
+              <img src="/assets/home/scene/warehouse-delivery.jpg"
+                width="1024" height="942" loading="lazy" decoding="async"
+                alt="A worker in a yellow safety vest stands beside palletized cartons at the open rear of a Smart Expedite truck at a warehouse dock." />
               <span data-route="end" aria-hidden="true" />
             </div>
-            <figcaption>Capture and upload delivery photos
-              <span className="sx-sr">Illustrative shipment journey</span>
-              <ol className="sx-sr">{Object.entries(CHECKPOINTS).map(([title, stage]) =>
+            <figcaption className="sx-sr">
+              <span>Illustrative shipment journey</span>
+              <ol>{Object.entries(CHECKPOINTS).map(([title, stage]) =>
                 <li key={title}>{title}. {stage.bullets.join('. ')}.</li>
               )}</ol>
             </figcaption>

@@ -1,0 +1,49 @@
+.se-benefits {
+  max-width: 64rem;
+  margin: 1.4rem auto 1.75rem;
+}
+.se-benefits-window {
+  overflow: clip;
+  perspective: 850px;
+  border: 1px solid var(--relief-line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--relief-shadow);
+}
+.se-benefits-wheel {
+  display: grid;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--benefit-depth, 5rem))) rotateX(var(--turn-angle));
+  transition: transform .75s cubic-bezier(.32,.02,.17,1);
+}
+.se-benefit-face {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: clamp(.8rem, 2vw, 1.5rem);
+  align-items: center;
+  padding: clamp(1rem, 2.6vw, 2rem);
+  min-height: 6.5rem;
+  backface-visibility: hidden;
+  transform: rotateX(var(--face-angle)) translateZ(var(--benefit-depth, 5rem));
+  background: radial-gradient(ellipse at right top, #0c6d52, transparent 65%), #084333;
+  color: #f6fff9;
+}
+.se-benefit-face strong { max-width: 35ch; font: 650 clamp(1.12rem, 2.2vw, 1.65rem)/1.25 var(--font-display); }
+.se-benefit-icon {
+  flex: none; display: grid; place-items: center;
+  width: clamp(2.7rem, 5vw, 3.4rem); aspect-ratio: 1;
+  border-radius: 14px; border: 1px solid #7bdbb766; background: #10b98126; color: #abffdc;
+}
+.se-benefits-nav { display: flex; align-items: center; justify-content: center; margin-top: .35rem; }
+.se-benefits-nav button {
+  display: grid; place-items: center; height: 36px; width: 36px; border-radius: 50%; padding: 0;
+  color: var(--relief-accent); background: transparent; border: 0; cursor: pointer;
+}
+.se-benefits-nav .se-benefit-dot { width: 25px; }
+.se-benefit-dot::after { content: ''; width: 6px; height: 6px; border-radius: 8px; background: var(--muted); }
+.se-benefit-dot[aria-current="true"]::after { width: 15px; background: var(--relief-accent); }
+.se-benefits-nav button:focus-visible { outline: 2px solid var(--relief-accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .se-benefits-wheel, .se-benefit-face { transform: none; transition: none; }
+  .se-benefit-face:not([data-current]) { visibility: hidden; }
+}

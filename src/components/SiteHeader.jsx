@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { SIGN_IN_URL } from '../home/links.js';
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button';
 import dims from './header-dims.json';
 import './site-header.css';
 
@@ -50,7 +51,7 @@ export default function SiteHeader() {
       <NavLink to={p.to} end={p.end} onClick={close} className="sx-hdr-link">{p.label}</NavLink>
     </li>
   );
-  const login = <a className="sx-hdr-login" href={SIGN_IN_URL} onClick={close}>Web App Login</a>;
+  const login = <LiquidMetalButton href={SIGN_IN_URL} label="Web App Login" onClick={close} />;
   const quote = onHome
     ? <a className="sx-btn sx-btn-primary" href="#quote" onClick={close}>Get a Quote</a>
     : <Link className="sx-btn sx-btn-primary" to="/#quote" onClick={close}>Get a Quote</Link>;

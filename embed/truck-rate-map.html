@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
 <title>Truck Rate Map — Demo</title>
 <link rel="stylesheet" href="/src/styles/filled-buttons.css">
 <script>
@@ -157,6 +158,8 @@
 <div class="shell">
   <div class="sr-only" aria-live="polite" id="sr-status"></div>
 
+  <h1>Illustrative route estimate</h1>
+  <p>Truck locations, pickup times and prices on this map are illustrative. Use the public estimator for a shipment estimate.</p>
   <!-- SEARCH -->
   <form class="search" id="searchForm" novalidate>
     <div class="row">
@@ -205,7 +208,7 @@
     </div>
 
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
-      <button type="button" class="linkbtn" id="shareBtn" title="Copy link to this search" aria-label="Copy link">Share</button>
+      <button type="button" class="linkbtn" id="shareBtn" title="Copy a link to this map" aria-label="Copy a link to this map">Share</button>
       <button class="btn sx-map-action" id="calcBtn">
         <span class="btnText">CALCULATE</span>
         <svg class="spinner" width="18" height="18" viewBox="0 0 50 50" style="margin-left:8px;display:none" aria-hidden="true"><circle cx="25" cy="25" r="20" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-dasharray="31.4 31.4"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.9s" repeatCount="indefinite"/></circle></svg>
@@ -218,11 +221,11 @@
     <aside class="panel" id="leftPanel" aria-label="Trip summary">
       <div class="chipbox">
         <div class="chip">
-          <div class="h">ETA to PU <span id="etaH">—</span></div>
+          <div class="h">Example pickup time <span id="etaH">—</span></div>
           <div class="muted"><span id="radiusMi">—</span> radius</div>
         </div>
         <div class="chip">
-          <div class="h">Loaded mi</div>
+          <div class="h">Driving distance</div>
           <div class="muted" id="loadedMi">—</div>
         </div>
       </div>
@@ -232,8 +235,8 @@
           <div class="h" id="rateTitle">Cargo van</div>
           <small id="rateDims">Up to 3 pallets / 3,000 lbs</small>
           <small>Transit time <span id="ttl">—</span></small>
-          <small>Average rate <span id="avgRate">—</span></small>
-          <div style="margin-top:8px"><button class="linkbtn" id="showRate" type="button">👀 show rate</button></div>
+          <small>Example price <span id="avgRate">—</span></small>
+          <div style="margin-top:8px"><button class="linkbtn" id="showRate" type="button">Show example price</button></div>
         </div>
         <div>
           <div class="skeleton" id="truckImgSk" style="width:76px;height:52px;border-radius:10px;border:1px solid rgba(255,255,255,0.10)"></div>
@@ -245,14 +248,15 @@
       </div>
 
       <div style="margin-top:12px;text-align:center">
-        <button class="linkbtn" id="bookBtn" type="button">FIND A TRUCK</button>
+        <a class="linkbtn" id="bookBtn" href="/#quote" target="_top">Get a Quote</a>
+        <a class="linkbtn" href="/shippers" target="_top">For Shippers</a>
       </div>
       <!-- <div class="muted" style="margin-top:12px;font-size:13px;line-height:1.4">
         Demo only. Distances are real via OSRM; trucks are simulated around the pickup radius.
       </div> -->
     </aside>
 
-    <div id="map" aria-label="Availability map" role="application"></div>
+    <div id="map" aria-label="Illustrative route map with simulated truck locations" role="application"></div>
   </div>
 </div>
 
@@ -336,6 +340,7 @@ function randomUSPointWithin(radiusMeters, center){
 ========================= */
 let map, cluster, truckIcon, routeCtl=null;
 window.addEventListener('load', () => {
+  if (!window.L?.markerClusterGroup) return;
   const usBoundsLL = makeLeafletBounds(USA_BOUNDS);
 
   map = L.map('map', {
@@ -610,7 +615,7 @@ function populateTrucks(center, radiusMi, amount){
 function updateSide(eqKey, miles, truckCount){
   qs('#rateTitle').textContent = CONFIG.EQUIP_LABEL[eqKey];
   qs('#rateDims').textContent = CONFIG.EQUIP_DIM[eqKey];
-  qs('#truckCount').textContent = `${truckCount} truck(s)`;
+  qs('#truckCount').textContent = `${truckCount} simulated trucks`;
   qs('#ttl').textContent = transitDays(miles);
   const rpm = CONFIG.RATES_PER_MI[eqKey] || 2.5;
   const bill = Math.max(miles, CONFIG.MIN_BILLABLE);
@@ -636,23 +641,6 @@ function parseWeight(){
   if(!raw || raw<=0) return null; return unit==='kg' ? kgToLbs(raw) : raw;
 }
 function weightWithin(eqKey, lbs){ const max = CONFIG.EQUIP_MAX_LBS[eqKey] || Infinity; return lbs <= max; }
-function persistToUrl({origin,destination,truck,weight,unit,timeframe}){
-  const u = new URL(location.href);
-  u.searchParams.set('o', origin||''); u.searchParams.set('d', destination||'');
-  u.searchParams.set('t', truck); u.searchParams.set('w', String(weight||'')); u.searchParams.set('u', unit); u.searchParams.set('tf', timeframe);
-  history.replaceState(null, '', u);
-}
-function hydrateFromUrl(){
-  const p = new URL(location.href).searchParams;
-  if(p.has('o')) qs('#origin').value = p.get('o')||'';
-  if(p.has('d')) qs('#destination').value = p.get('d')||'';
-  if(p.has('t')) { qs('#truck').value = p.get('t'); setTruckImage(p.get('t')); }
-  if(p.has('w')) qs('#weight').value = p.get('w');
-  if(p.has('u')) qs('#unit').value = p.get('u');
-  if(p.get('o') && p.get('d')) setTimeout(()=> qs('#calcBtn').click(), 60);
-}
-window.addEventListener('DOMContentLoaded', hydrateFromUrl);
-
 qs('#unit').addEventListener('change', ()=>{
   const v = +qs('#weight').value; if(!v) return;
   const newUnit = qs('#unit').value;
@@ -673,22 +661,10 @@ qs('#showRate').addEventListener('click', ()=>{
   const box = qs('#rateBox'); box.style.boxShadow = '0 0 0 3px rgba(46,167,255,.25)'; setTimeout(()=> box.style.boxShadow = 'none', 600);
 });
 
-qs('#bookBtn').addEventListener('click', ()=> showToast('Demo', 'Hook this button to your booking flow or modal.'));
+
 
 qs('#shareBtn').addEventListener('click', async ()=>{
-  const o = qs('#origin').value.trim(), d = qs('#destination').value.trim();
-  persistToUrl({origin:o, destination:d, truck:qs('#truck').value, weight:qs('#weight').value, unit:getUnit(), timeframe:qs('#timeframe').value});
-  // Build a shareable URL using the parent page when embedded in an iframe
-  const params = new URLSearchParams(location.search).toString();
-  let shareUrl = location.href;
-  try {
-    if (window.top && window.top !== window.self) {
-      const parentUrl = new URL(document.referrer || window.top.location.href);
-      parentUrl.hash = '';
-      parentUrl.search = params ? '?' + params : '';
-      shareUrl = parentUrl.toString();
-    }
-  } catch (_) { /* cross-origin: fall back to iframe URL */ }
+  const shareUrl = new URL('/truck-rate-map.html', location.origin).href;
 
   const copyFallback = (text) => {
     try {
@@ -740,6 +716,9 @@ qs('#calcBtn').addEventListener('click', async ()=>{
   if(!B) B = await geocodeOnce(dIn.value.trim());
   if(!A || !B){ setLoading(false); showToast('Not found', 'Enter valid Origin and Destination (e.g., City, ST).'); return; }
 
+  if (!map || !window.L?.Routing) {
+    setLoading(false); showToast('Map unavailable', 'Use Get a Quote for a shipment estimate.'); return;
+  }
   const summary = await routeDistance(A,B);
   if(!summary){ setLoading(false); showToast('Routing failed', 'OSRM could not compute a route. Try again.'); return; }
 
@@ -752,10 +731,9 @@ qs('#calcBtn').addEventListener('click', async ()=>{
   updateSide(eq, miles, count);
 
   lastResult = { A, B, miles, tf, eq };
-  persistToUrl({origin:oIn.value.trim(), destination:dIn.value.trim(), truck:eq, weight:qs('#weight').value, unit:getUnit(), timeframe:tf});
 
   setLoading(false);
-  srSpeak(`Route found. ${miles} miles. ${count} trucks within ${rad} miles.`);
+  srSpeak(`Route found. ${miles} miles. ${count} simulated trucks within ${rad} miles.`);
 });
 
 /* =========================

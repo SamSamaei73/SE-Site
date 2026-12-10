@@ -133,8 +133,8 @@ export default function Terms() {
               Each person must use an individually assigned account and protect credentials. Businesses must manage
               authorized users and promptly revoke departed users’ access. Roles for master agreement acceptance, Load
               dispatch, driving, and payments are distinct; a driver or dispatcher is not automatically authorized to
-              amend the master contract or change bank instructions. Report suspected compromise immediately to
-              support@smartexpedite.com. A verified business remains responsible for its authorized account activity,
+              amend the master contract or change bank instructions. Report suspected compromise immediately to{' '}
+              <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>. A verified business remains responsible for its authorized account activity,
               subject to applicable law and a fair review of unauthorized activity.
             </p>
             <p>
@@ -412,8 +412,8 @@ export default function Terms() {
               unauthorized access, fraud, or non-circumvention without waiving arbitration of the merits.
             </p>
             <p>
-              You may opt out of this general arbitration agreement by emailing legal@smartexpedite.com or
-              support@smartexpedite.com within 30 days after first accepting these Terms, identifying the account and
+              You may opt out of this general arbitration agreement by emailing <a href="mailto:legal@smartexpedite.com">legal@smartexpedite.com</a> or{' '}
+              <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a> within 30 days after first accepting these Terms, identifying the account and
               clearly requesting the opt-out. The remaining Terms continue. A timely valid opt-out under an earlier
               Terms version remains effective and need not be repeated. This opt-out does not apply to a separately
               accepted Carrier Agreement.
@@ -433,7 +433,7 @@ export default function Terms() {
             </p>
             <h3 id="terms-of-service-14-notices-and-changes">14 Notices and changes</h3>
             <p>
-              Legal notices may be sent to legal@smartexpedite.com or support@smartexpedite.com, or the business notice
+              Legal notices may be sent to <a href="mailto:legal@smartexpedite.com">legal@smartexpedite.com</a> or <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>, or the business notice
               address stated above. No duplicate paper delivery is required for an otherwise valid electronic notice.
               Smart Expedite sends notices to the account’s verified email or retained Platform inbox. Receipt occurs
               when retrievable in the designated system before 5:00 p.m. Central Time on a Business Day, otherwise the
@@ -464,9 +464,9 @@ export default function Terms() {
               creates an unintended agency, partnership, or employment relationship.
             </p>
             <p>
-              Operational and records requests: support@smartexpedite.com. Legal notices: legal@smartexpedite.com, with
-              support@smartexpedite.com available as an alternative. Privacy: privacy@smartexpedite.com. Telephone:
-              (331) 300-7200. Postal address: Smart Expedite Inc., 535 Duane Street, Suite 100, Glen Ellyn, IL 60137.
+              Operational and records requests: <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>. Legal notices: <a href="mailto:legal@smartexpedite.com">legal@smartexpedite.com</a>, with{' '}
+              <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a> available as an alternative. Privacy: <a href="mailto:privacy@smartexpedite.com">privacy@smartexpedite.com</a>. Telephone:{' '}
+              <a href="tel:+13313007200">(331) 300-7200</a>. Postal address: Smart Expedite Inc., 535 Duane Street, Suite 100, Glen Ellyn, IL 60137.
               Website: https://www.smartexpedite.com.
             </p>
             <h3 id="terms-of-service-16-confidentiality-and-required-disclosu">
@@ -578,14 +578,14 @@ export default function Terms() {
               legal or operational notices through safe alternative channels.
             </p>
             <p>
-              You can initiate account deletion inside the App and through the published web deletion page. Deletion is
+              You can initiate account deletion inside the App and through the published <a href="https://smartexpedite.app/account-deletion">web deletion page</a>. Deletion is
               more than temporary deactivation. Identity and authority checks must be proportionate; data retained for
               legal or justified transaction purposes is explained. Deletion does not erase debts or authorize cargo
               abandonment. You may retain copies of your accepted agreements, and retained records remain obtainable as
               required by the applicable agreement or law.
             </p>
             <p>
-              Smart Expedite handles App support at support@smartexpedite.com or (331) 300-7200; mailing address: 535
+              Smart Expedite handles App support at <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a> or <a href="tel:+13313007200">(331) 300-7200</a>; mailing address: 535
               Duane Street, Suite 100, Glen Ellyn, IL 60137. A store is not your freight support provider.
             </p>
             <h3 id="mobile-application-terms-6-warranty-responsibility-and-disputes">
@@ -636,7 +636,7 @@ export default function Terms() {
             </p>
             <div className="legal-footer">
               <p className="legal-updated">
-                Questions about this document? Contact{' '}
+                Questions about this document? Contact{' '}{' '}
                 <a href="mailto:legal@smartexpedite.com" className="text-emerald">
                   legal@smartexpedite.com
                 </a>

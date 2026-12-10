@@ -297,8 +297,7 @@ function computeLayout(root) {
       ? r.y - 32 : r.y + r.h * .53 });
   }
   const photo = relative(root.querySelector('.sx-handover img'));
-  const caption = relative(root.querySelector('.sx-handover figcaption'));
-  const deliveryPopupY = mobile ? caption.y + caption.h + 34 : end.y + 62;
+  const deliveryPopupY = mobile ? photo.y + photo.h + 34 : end.y + 62;
   const approachX = mobile ? end.x : Math.max(width * .12, end.x - width * .12);
   controls.push({ x: approachX, y: photo.y - 24 }, { x: approachX, y: end.y - Math.min(150, width * .18) }, end);
   const route = { ...buildRoute(controls), portalDepth: van * .85 };

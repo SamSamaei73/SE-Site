@@ -49,7 +49,7 @@
 .sx-helper-panel fieldset { border:0; margin:0; padding:0; min-width:0; display:grid; gap:10px; }
 .sx-helper-panel label { display:grid; gap:4px; min-width:0; font-size:.8rem; font-weight:700; }
 .sx-helper-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.sx-helper-panel :is(input:not([type=checkbox],[type=hidden]),textarea) {
+.sx-helper-panel :is(input:not([type=checkbox],[type=hidden]),textarea,select) {
   width:100%; min-width:0; border:1px solid var(--line); background:var(--card); color:var(--forest);
   padding:8px 10px; border-radius:8px; font:400 16px/1.35 var(--font-body);
 }

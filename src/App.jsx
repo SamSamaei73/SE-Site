@@ -52,9 +52,10 @@ function Ready({ location, onReady }) {
 }
 
 function Redirects() {
+  const { search, hash } = useLocation();
   return <Routes>
     {Object.keys(pages).filter(path => !path.endsWith('.html')).map(path =>
-      <Route key={path} path={(path === '/' ? '/index' : path) + '.html'} element={<Navigate to={path} replace />} />
+      <Route key={path} path={(path === '/' ? '/index' : path) + '.html'} element={<Navigate to={{ pathname: path, search, hash }} replace />} />
     )}
     <Route path="/contact" element={<Navigate replace to="/about#contact-support" />} />
     <Route path="/contact.html" element={<Navigate replace to="/about#contact-support" />} />
@@ -92,6 +93,8 @@ export default function App() {
   const destination = pages[pagePath(requested)];
   const { shown, onReady } = usePageTransition(destination);
   return <ThemeContext.Provider value={theme}>
+    {pagePath(requested) === '/shippers' && ['#rate-calculator', '#truck-rate-map'].includes(requested.hash) &&
+      <Navigate replace to="/#quote" />}
     {!destination && <Redirects />}
     <Routes location={shown}>
       <Route element={<SiteShell shown={shown} onReady={onReady} />}>

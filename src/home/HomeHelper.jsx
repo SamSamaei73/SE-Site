@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getContactChallenge, sendContactMessage } from '../hooks/contactService.js';
 import { CARRIER_REGISTER_URL, SHIPPER_REGISTER_URL, SIGN_IN_URL, WEB_APP_URL } from './links.js';
 import './home-helper.css';
@@ -82,6 +82,8 @@ export default function HomeHelper() {
   const dialog = useRef(null);
   const title = useRef(null);
   const pending = useRef(false);
+  const opener = useRef(null);
+  const [inquiry, setInquiry] = useState(null);
   const welcomeTimer = useRef(null);
   const menuTitle = useRef(null);
   const focusMenu = useRef(false);
@@ -129,6 +131,20 @@ export default function HomeHelper() {
     };
   }, [menu]);
 
+  useEffect(() => {
+    function openInquiry(event) {
+      if (pending.current) return;
+      opener.current = document.activeElement;
+      setInquiry(event.detail);
+      setStatus('');
+      const role = dialog.current.querySelector('[name=role]');
+      role.value = 'Shipper';
+      show();
+    }
+    window.addEventListener('se:open-inquiry', openInquiry);
+    return () => window.removeEventListener('se:open-inquiry', openInquiry);
+  }, []);
+
   function choose(screen) {
     clearTimeout(welcomeTimer.current);
     focusMenu.current = true;
@@ -144,13 +160,15 @@ export default function HomeHelper() {
   function show() {
     clearTimeout(welcomeTimer.current);
     setMenu(null);
-    dialog.current.show();
+    if (!dialog.current.open) dialog.current.show();
     setOpen(true);
     title.current.focus({ preventScroll: true });
   }
   function closed() {
     setOpen(false);
-    button.current.focus({ preventScroll: true });
+    const target = opener.current?.isConnected ? opener.current : button.current;
+    opener.current = null;
+    target.focus({ preventScroll: true });
   }
   async function submit(e) {
     e.preventDefault();
@@ -159,7 +177,8 @@ export default function HomeHelper() {
     pending.current = true;
     setStatus('sending'); setError('');
     try {
-      await sendContactMessage(form);
+      await sendContactMessage(form, inquiry?.topic);
+      setInquiry(null);
       form.reset();
       setStatus('sent');
     } catch (err) {
@@ -194,7 +213,7 @@ export default function HomeHelper() {
         <div className="sx-quick-replies">
           <button type="button" onClick={() => choose('shipper')}>Shipper — Register or sign in</button>
           <button type="button" onClick={() => choose('carrier')}>Carrier — Register or sign in</button>
-          <button type="button" onClick={show}>I have another question</button>
+          <button type="button" onClick={() => { if (!dialog.current.querySelector('[name=message]').value) setInquiry(null); show(); }}>I have another question</button>
         </div>
       </> : <>
         <div className="sx-quick-replies">
@@ -210,10 +229,13 @@ export default function HomeHelper() {
         <h2 id={id + '-title'} ref={title} tabIndex={-1}>Message support</h2>
         <button type="button" aria-label="Close help panel" onClick={() => dialog.current.close()}>×</button>
       </div>
-      <p className="sx-helper-channel">Contact the team by email or <a href={WEB_APP_URL + 'help'}>open account chat</a>.</p>
+      <p className="sx-helper-channel">Contact the team by email or <a href={WEB_APP_URL + 'help'}>open account chat</a>. <Link to="/about#reviews" onClick={() => dialog.current.close()}>Leave a review</Link>.</p>
       <form onSubmit={submit} onInput={() => { if (status === 'sent') setStatus(''); }}>
         <fieldset disabled={status === 'sending'}>
-          <input type="hidden" name="role" value="Other / Just have a question" />
+          {inquiry && <p>{inquiry.topic} · {inquiry.prompt}</p>}
+          <label>I am a<select name="role" defaultValue="Other / Just have a question">
+            <option>Shipper</option><option>Carrier</option><option>Other / Just have a question</option>
+          </select></label>
           <input type="text" hidden tabIndex={-1} name="website" autoComplete="off" />
           <label>Message<textarea name="message" required rows={3} /></label>
           <div className="sx-helper-pair">
@@ -224,6 +246,7 @@ export default function HomeHelper() {
             <label>Email<input name="email" type="email" autoComplete="email" required /></label>
             <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
           </div>
+          <label>Company (optional)<input name="company" autoComplete="organization" /></label>
           <label className="sx-helper-terms"><input type="checkbox" required />
             <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
           </label>

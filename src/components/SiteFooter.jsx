@@ -1,20 +1,19 @@
 import { Link } from 'react-router-dom';
 import LinkedInLink from './LinkedInLink.jsx';
 import { CookieSettingsButton } from '../consent/CookieConsent.jsx';
-import { APP_STORE_URL, GOOGLE_PLAY_URL, WEB_APP_URL } from '../home/links.js';
+import { CARRIER_REGISTER_URL, APP_STORE_URL, GOOGLE_PLAY_URL, WEB_APP_URL } from '../home/links.js';
 
-// Shared footer. Every link leads to a real page or anchor; items without a public
-// destination (Broker Bond, Carrier Agreement) were removed rather than left as "#".
+// Company and service links are shared by the commercial and policy pages.
 const COLUMNS = [
   {
     title: 'Services',
     links: [
-      ['Same-Day & Next-Day Expedite', '/services#time-critical'],
-      ['JIT & Line-Down', '/services#time-critical'],
-      ['AOG & Critical Parts', '/services#specialized'],
-      ['Emergency & Recovery', '/services#time-critical'],
-      ['Sprinter & Cargo Van', '/services#equipment'],
-      ["Straight Truck (12–26')", '/services#equipment'],
+      ['Same-Day & Next-Day Expedite', '/services#same-next-day'],
+      ['JIT & Line-Down', '/services#line-down'],
+      ['AOG & Critical Parts', '/services#critical-parts'],
+      ['Emergency & Recovery', '/services#recovery'],
+      ['Sprinter & Cargo Van', '/services#cargo-vans'],
+      ["Straight Truck (12–26')", '/services#straight-trucks'],
     ],
   },
   {
@@ -22,8 +21,10 @@ const COLUMNS = [
     links: [
       ['For Shippers', '/shippers'],
       ['Get a Quote', '/#quote'],
+      ['Rate Calculator', '/#quote'],
       ['For Carriers', '/carriers'],
       ['Carrier Application', '/carriers#apply'],
+      ['Carrier Agreement (in registration)', CARRIER_REGISTER_URL],
     ],
   },
   {
@@ -31,7 +32,8 @@ const COLUMNS = [
     links: [
       ['About Us', '/about'],
       ['Contact & Support', '/about#contact-support'],
-      ['FMCSA-Licensed Broker', '/terms#terms-of-service-1-parties-and-electronic-acceptance'],
+      ['FMCSA-Licensed Broker', '/about#broker-authority'],
+      ['Chain of Custody', '/#verification'],
       ['Cargo Claims', '/terms#terms-of-service-8-cargo-claims'],
       ['Terms of Service', '/terms'],
       ['Privacy Policy', '/privacy'],
@@ -70,7 +72,7 @@ export default function SiteFooter() {
             <nav key={c.title} className="sx-footer-col" aria-label={c.title}>
               <h2>{c.title}</h2>
               <ul>
-                {c.links.map(([label, to]) => <li key={label}><Link to={to}>{label}</Link></li>)}
+                {c.links.map(([label, to]) => <li key={label}>{to.startsWith('https://') ? <a href={to}>{label}</a> : <Link to={to}>{label}</Link>}</li>)}
                 {c.title === 'Company' && <li><LinkedInLink>LinkedIn</LinkedInLink></li>}
               </ul>
             </nav>

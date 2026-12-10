@@ -17,7 +17,10 @@ export const EQUIPMENT = [
   { value: 'help', label: 'Not sure, help me choose' },
 ];
 const MAX_WEIGHT_LBS = PREVIEW_POLICY.publicWeightLimit;
-const EMPTY = { pickup: '', delivery: '', date: '', equipment: '', weight: '', pieces: '', notes: '' };
+const EMPTY = {
+  pickup: '', delivery: '', date: '', equipment: '', weight: '', pieces: '', notes: '',
+  window: '', urgency: '', commodity: '', length: '', width: '', height: '', liftgate: false, team: false, twic: false,
+};
 
 function today() {
   const d = new Date();
@@ -47,6 +50,11 @@ function validate(step, v) {
     else if (!Number.isFinite(w) || w <= 0) e.weight = 'Enter the weight as a number of pounds, like 2800.';
     else if (w > MAX_WEIGHT_LBS) e.weight = 'This load exceeds the public estimator’s weight limit.';
     else if (w > PREVIEW_POLICY.equipment[v.equipment]?.maxLbs) e.weight = 'This load exceeds the selected vehicle’s preview capacity. Go back to choose larger equipment.';
+    for (const dimension of ['length', 'width', 'height']) {
+      if (v[dimension] && (!Number.isFinite(Number(v[dimension])) || Number(v[dimension]) <= 0)) {
+        e[dimension] = 'Enter a positive measurement in inches.';
+      }
+    }
     if (v.pieces && !(Number(v.pieces) > 0 && Number.isInteger(Number(v.pieces)))) e.pieces = 'Enter a whole number of pieces, or leave it empty.';
   }
   return e;
@@ -73,7 +81,7 @@ export default function QuoteCard() {
   }, [step]);
 
   const set = name => e => {
-    const val = e.target.value;
+    const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     if (name === 'pickup' || name === 'delivery') setCommitted(old => ({ ...old, [name]: '' }));
     setValues(v => ({ ...v, [name]: val }));
     if (errors[name]) setErrors(er => ({ ...er, [name]: undefined }));
@@ -87,7 +95,13 @@ export default function QuoteCard() {
     const found = validate(step, values);
     setErrors(found);
     const first = Object.keys(found)[0];
-    if (first) { document.getElementById(`${id}-${first}`)?.focus(); return; }
+    if (first) {
+      const input = document.getElementById(`${id}-${first}`);
+      const details = input?.closest('details');
+      if (details) details.open = true;
+      input?.focus();
+      return;
+    }
     go(step + 1);
   };
 
@@ -146,6 +160,16 @@ export default function QuoteCard() {
                 </span>
               ))}
             </div>
+            <details className="sx-quote-options"><summary>Pickup timing (optional)</summary>
+              <div className="sx-grid">
+                {field('urgency', 'Urgency', <select {...aria('urgency')}>
+                  <option value="">Choose urgency</option><option>Same-day pickup</option><option>Next-day pickup</option><option>Scheduled (2+ days)</option>
+                </select>)}
+                {field('window', 'Pickup window', <select {...aria('window')}>
+                  <option value="">Choose a window</option><option>Morning (6am–12pm)</option><option>Afternoon (12pm–6pm)</option><option>Evening (6pm–10pm)</option><option>Flexible</option>
+                </select>)}
+              </div>
+            </details>
             <button type="submit" className="sx-btn sx-btn-primary sx-btn-block">Continue to load details</button>
           </form>
         )}
@@ -157,6 +181,18 @@ export default function QuoteCard() {
               {field('weight', 'Total weight (lbs)', <input type="text" inputMode="numeric" placeholder="2800" {...aria('weight', true)} />, `Up to ${MAX_WEIGHT_LBS.toLocaleString('en-US')} lbs for van and straight-truck freight.`)}
               {field('pieces', 'Pieces or pallets (optional)', <input type="text" inputMode="numeric" placeholder="3" {...aria('pieces')} />)}
             </div>
+            <details className="sx-quote-options"><summary>Dimensions and special requirements (optional)</summary>
+              <div className="sx-grid">
+                {field('commodity', 'Commodity', <input maxLength={100} {...aria('commodity')} />)}
+                {['length', 'width', 'height'].map(name => <div key={name}>
+                  {field(name, name[0].toUpperCase() + name.slice(1) + ' (in)', <input type="number" min="0" step="any" {...aria(name)} />)}
+                </div>)}
+              </div>
+              <div className="sx-row">{[['liftgate', 'Liftgate required'], ['team', 'Team drivers'], ['twic', 'TWIC required']].map(([name, label]) =>
+                <label key={name}><input type="checkbox" checked={values[name]} onChange={set(name)} /> {label}</label>
+              )}</div>
+              <p className="sx-hint">The public estimate uses road miles, equipment and weight. Confirm fit and any handling charges before booking.</p>
+            </details>
             {field('notes', 'Handling notes (optional)', <textarea rows={2} maxLength={400} placeholder="Liftgate, inside delivery, fragile parts…" {...aria('notes')} />)}
             {overweight && (
               <div className="sx-callout" role="status">

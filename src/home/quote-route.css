@@ -194,3 +194,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sx-quote-photos span { transition: none; }
 }
+
+.sx-quote-options { margin-block: .5rem; }
+.sx-quote-options summary { cursor: pointer; font-weight: 600; }
+.sx-quote-options[open] .sx-grid { margin-block: .75rem; }

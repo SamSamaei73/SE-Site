@@ -2,7 +2,7 @@
   --sky: 247 246 234;
   --scene-depth: clamp(200px, 21vw, 320px);
   padding: 0;
-  background: linear-gradient(to bottom, rgb(var(--sky)) 58%, transparent 96%);
+  background: radial-gradient(ellipse at 50% 30%, rgb(var(--sky) / .48), transparent 68%);
 }
 [data-theme='night'] .sx-home .sx-journey > .sx-hero { --sky: 14 29 24; }
 .sx-home .sx-hero .sx-hero-copy {
@@ -31,16 +31,14 @@
 .sx-home .sx-hero .sx-dock { position: absolute; inset: 0; margin: 0; pointer-events: none; }
 .sx-home .sx-dock .sx-plate-dock {
   width: 100%; max-width: none; height: 100%; aspect-ratio: auto; display: block;
-  mask-image: linear-gradient(to bottom, black calc(100% - 38px), transparent);
+  mask-image: linear-gradient(to bottom, black calc(100% - 80px), transparent);
   mask-composite: add;
 }
 .sx-home .sx-plate-dock .sx-plate-inner {
   position: absolute; width: max(100%, 620px); left: 0; bottom: auto;
   top: calc(100% - var(--scene-depth) - clamp(112px, 18vw, 324px));
-}
-.sx-home .sx-plate-dock .sx-plate-inner::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgb(var(--sky)), rgb(var(--sky) / .93) 9%, rgb(var(--sky) / .65) 19%, transparent 35%);
+  /* Reveal the shared map through the sky while keeping the vehicles opaque. */
+  mask-image: linear-gradient(to bottom, transparent 4%, rgb(0 0 0 / .3) 19%, black 35%);
 }
 @media (max-width: 620px) {
   .sx-home .sx-hero .sx-hero-copy { min-height: 0; padding-top: calc(var(--hdr-clear) + clamp(20px, 4svh, 36px)); }
@@ -51,9 +49,7 @@
 }
 
 @media (min-width: 1801px) {
-  .sx-home .sx-journey > .sx-hero { background: transparent; }
   .sx-home .sx-dock {
-    background: linear-gradient(to bottom, rgb(var(--sky)) 58%, transparent 96%);
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 }

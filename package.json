@@ -7,23 +7,35 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "assets:home": "node scripts/build-home-assets.mjs"
+    "assets:home": "node scripts/build-home-assets.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
+    "@paper-design/shaders": "^0.0.84",
+    "@radix-ui/react-separator": "^1.2.3",
+    "clsx": "^2.1.1",
     "leaflet": "1.9.4",
+    "lucide-react": "^1.89.0",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
-    "suncalc": "^2.1.4"
+    "suncalc": "^2.1.4",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
     "vite": "^8.4.1"
   }
 }

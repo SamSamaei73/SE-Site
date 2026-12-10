@@ -7,7 +7,7 @@
 }
 [data-theme='night'] { --button-focus-ring: #a0f3ce; }
 
-:is(.btn-primary, .sx-btn-primary, .sx-hdr-login, .sx-hdr-link[aria-current='page'],
+:is(.btn-primary, .sx-btn-primary, .sx-hdr-link[aria-current='page'],
     .sx-hdr-menu-btn[aria-expanded='true'], .sx-cookie-actions button, .sx-map-action,
     .role-radio:has(input:checked)) {
   color: #fff;

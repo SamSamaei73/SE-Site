@@ -4,14 +4,14 @@ import './leadership-gallery.css';
 
 const leaders = [
   {
-    name: 'Kourosh Eshman',
+    name: 'Kourosh Eshman', anchor: 'founder-kourosh',
     role: 'Founder & CEO',
     photo: '/assets/leadership/kourosh-eshman.webp',
     bio: 'Kourosh spent years hauling expedited freight as an independent carrier, where he saw how hidden markups and gaps in dispatch support affected both sides of a shipment. He founded Smart Expedite to connect shippers directly with vetted carriers and make pricing visible to both.',
     linkedin: 'https://www.linkedin.com/in/kourosh-eshman-522235b0/',
   },
   {
-    name: 'Matt Ghiasi',
+    name: 'Matt Ghiasi', anchor: 'founder-matt',
     role: 'Co-Founder & Managing Partner, Revenue & Growth',
     photo: '/assets/leadership/matt-ghiasi.webp',
     bio: 'Matt brings more than 30 years of business and operations experience, including managing drivers, fleets and daily routes. At Smart Expedite, he leads revenue and growth and builds relationships with shippers and carriers.',
@@ -38,7 +38,7 @@ export default function LeadershipGallery() {
     <div className="container">
       <h2 id="leadership-heading">Leadership</h2>
       <div className="sx-leadership-grid">
-        {leaders.map(leader => <button key={leader.name} type="button" className="sx-leader"
+        {leaders.map(leader => <button key={leader.name} id={leader.anchor} type="button" className="sx-leader"
           aria-haspopup="dialog" aria-controls="leadership-profile" aria-label={'View profile for ' + leader.name + ', ' + leader.role}
           onClick={event => { opener.current = event.currentTarget; setProfile(leader); }}>
           <img src={leader.photo} width="1024" height="915" loading="lazy" alt="" />

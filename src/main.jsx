@@ -7,6 +7,7 @@ import '@fontsource/space-grotesk/700.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/700.css';
+import './styles/ui.css';
 import './styles/styles.css';
 import './home/home.css';
 import './styles/site.css';

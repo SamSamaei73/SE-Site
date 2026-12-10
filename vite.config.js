@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 // `vite preview` mirrors the static host (see public/_redirects): a prerendered
 // route's own dist/<route>/index.html first, then the SPA shell dist/app.html.
@@ -23,7 +24,7 @@ function previewLikeHost() {
       const dist = path.resolve('dist');
       server.middlewares.use((req, _res, next) => {
         const url = new URL(req.url, 'http://x');
-        if (path.extname(url.pathname) || url.pathname.startsWith('/contact-api')) return next();
+        if (path.extname(url.pathname) || url.pathname === '/website-api/reviews' || url.pathname.startsWith('/contact-api')) return next();
         const clean = url.pathname.replace(/\/+$/, '') || '/';
         const routeFile = clean === '/' ? 'index.html' : path.join(clean.slice(1), 'index.html');
         const target = fs.existsSync(path.join(dist, routeFile)) ? `/${routeFile}` : '/app.html';
@@ -35,7 +36,8 @@ function previewLikeHost() {
 }
 
 // Local-only proxy to the contact worker (it allows only the production origin).
-const contactProxy = {
+const serviceProxy = {
+  '^/website-api/reviews(?:\\?|$)': { target: process.env.REVIEW_SERVICE_ORIGIN || 'http://127.0.0.1:8799', changeOrigin: true },
   '/contact-api': {
     target: 'https://smartexpedite-contact.fbaghaeinaeini.workers.dev',
     changeOrigin: true,
@@ -45,7 +47,8 @@ const contactProxy = {
 
 export default defineConfig(({ isSsrBuild }) => ({
   build: isSsrBuild ? {} : { rollupOptions: { input: ['index.html', 'truck-rate-map.html', 'embed/truck-rate-map.html'] } },
-  plugins: [react(), previewLikeHost()],
-  server: { port: 5173, open: false, proxy: contactProxy },
-  preview: { proxy: contactProxy },
+  resolve: { alias: { '@': path.resolve('src') } },
+  plugins: [react(), tailwindcss(), previewLikeHost()],
+  server: { port: 5173, open: false, proxy: serviceProxy },
+  preview: { proxy: serviceProxy },
 }));

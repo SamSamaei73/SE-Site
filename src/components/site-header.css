@@ -174,7 +174,6 @@
 /* Clearance for the floating capsule: only the first section of each page moves. */
 .sx-home .sx-hero { padding-top: calc(clamp(40px, 6vw, 72px) + var(--hdr-clear) - 20px); }
 .sx-site .hero { padding-top: var(--hdr-clear) !important; }
-.sx-site .pt-hero { padding-top: calc(clamp(56px, 7vw, 96px) + var(--hdr-clear) - 20px) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .sx-hdr-link, .sx-hdr-menu-btn { transition: none; }
@@ -182,11 +181,10 @@
   .sx-hdr-panel { animation: none; }
 }
 
-.sx-header .sx-hdr-login {
-  display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
-  padding:8px 15px; min-height:36px; border:1px solid transparent; border-radius:999px;
-  text-shadow:none;
-  box-shadow:inset 0 1px 0 #ffffff54,0 4px 9px -4px #174d3480;
-  font:700 .85rem/1.2 var(--font-body); text-decoration:none;
+.sx-header .liquid-metal-button {
+  --lm-fill: #077551;
+  --lm-hover: #066649;
+  --lm-pressed: #05563e;
+  --lm-label: #fff;
 }
-.sx-hdr-panel-actions .sx-hdr-login { border-radius:12px; min-height:44px; flex:1; }
+.sx-hdr-panel-actions .liquid-metal-button { width: 100%; }

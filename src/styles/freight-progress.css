@@ -109,3 +109,39 @@
   .sx-metric-ring[data-draw=done] .sx-ring-stroke { transition: stroke-dashoffset .78s cubic-bezier(.2,.65,.32,1); }
   .sx-timeline-card { transition: border-color .2s; }
 }
+
+#payment-options .section-label { display: block; }
+.sx-payout-intro { margin-bottom: clamp(2rem, 4vw, 3rem); }
+.sx-payout-intro h2 span { display: block; }
+.sx-payout-intro p { margin-inline: auto; }
+.sx-payout-terms { margin-block: 2.5rem 1.5rem; }
+.sx-payout-terms h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+.sx-payout-terms p { font-size: .94rem; }
+
+/* The equipment photos and captions sit inside the same chrome rim as the action. */
+.sx-carrier-equipment .equipment-img-card {
+  --ink-strong: #f2f8f4;
+  --text-muted: #ccdcd5;
+  height: 100%;
+  padding: 2px;
+  border: 0;
+  background: linear-gradient(155deg, #243c34, #11231d) content-box, var(--lm-chrome) border-box;
+}
+.sx-carrier-equipment .equipment-img-card img {
+  display: block;
+  border-radius: calc(1rem - 2px) calc(1rem - 2px) 0 0;
+}
+.sx-carrier-equipment .liquid-metal-button {
+  --lm-fill: #077551;
+  --lm-hover: #066649;
+  --lm-pressed: #05563e;
+  width: fit-content;
+  height: auto;
+  min-height: 46px;
+  padding: 10px 22px;
+  white-space: normal;
+  line-height: 1.35;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .sx-carrier-equipment .equipment-img-card:hover { transform: none; }
+}

@@ -10,8 +10,9 @@ export async function getContactChallenge(signal) {
   return data;
 }
 
-export async function sendContactMessage(form) {
+export async function sendContactMessage(form, topic) {
   const fields = new FormData(form);
+  if (topic) fields.set('message', topic + '\n' + fields.get('message'));
   const keys = ['role', 'firstName', 'lastName', 'company', 'email', 'phone', 'message', 'website', 'captchaAnswer', 'captchaToken'];
   const response = await fetch(base + '/api/contact', {
     method: 'POST',

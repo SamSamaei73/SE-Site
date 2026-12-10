@@ -1,0 +1,25 @@
+.sx-reviews-card { max-width: 52rem; margin-inline: auto; padding: clamp(1.25rem,4vw,2.75rem); }
+.sx-reviews-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1rem; }
+.sx-reviews-head h2, .sx-review-notice:empty { margin:0; }
+.sx-reviews-list { list-style:none; padding:0; margin:1rem 0; }
+.sx-reviews-list li, .sx-review-fields { border:0; border-top:1px solid #808f8866; padding:1rem 0; min-width:0; }
+.sx-reviews-list p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.sx-review-fields { display:grid; gap:1rem; margin:1.25rem 0 0; }
+.sx-review-fields > legend { font-weight:700; padding-right:1rem; }
+.sx-review-fields > label { display:grid; gap:.35rem; }
+.sx-review-fields :is(select, textarea, input[type=email]) { font:inherit; color:inherit; background:var(--surface-1, Canvas); border:1px solid #87958d; border-radius:.6rem; padding:.65rem; width:100%; min-width:0; box-sizing:border-box; }
+.sx-review-fields small { margin-top:-.65rem; }
+.sx-review-fields button { justify-self:start; }
+.sx-review-fields .sx-review-consent { display:flex; align-items:baseline; gap:.65rem; }
+.sx-review-rating { margin:0; border:0; padding:0; }
+.sx-review-rating div { display:flex; }
+.sx-review-rating label { position:relative; cursor:pointer; }
+.sx-review-rating input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.sx-review-rating span { display:grid; place-items:center; width:2.75rem; height:2.75rem; font-size:1.9rem; border-radius:.4rem; }
+.sx-review-rating .filled { color:var(--emerald, currentColor); }
+.sx-review-rating input:focus-visible + span { outline:2px solid currentColor; }
+.sx-review-testimonials { margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--line); }
+.sx-review-testimonials h3 { margin-bottom:1rem; }
+.sx-review-testimonials .testimonial-quote { margin-top:.75rem; }
+.sx-review-score { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.5rem; color:var(--text-muted); font-size:.875rem; }
+.sx-review-score [aria-hidden] { color:var(--ink-strong); font-size:1.125rem; letter-spacing:.06em; line-height:1; }

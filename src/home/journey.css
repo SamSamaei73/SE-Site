@@ -14,9 +14,13 @@
   opacity: .34;
 }
 [data-theme='night'] .sx-home .sx-home-map { opacity: .44; filter: brightness(1.35); }
+@media (max-width: 620px) {
+  .sx-home .sx-home-map { background-size: 132% auto; background-position: center 25%; }
+}
 .sx-home .sx-journey { max-width: 1800px; margin-inline: auto; }
 .sx-home .sx-journey, [data-theme='night'] .sx-home .sx-journey { background: transparent; }
-.sx-home .sx-close { background: color-mix(in srgb, var(--card) 72%, transparent); }
+.sx-home :is(.sx-close, .sx-apps),
+[data-theme='night'] .sx-home :is(.sx-close, .sx-apps) { background: transparent; }
 .sx-home .sx-sec { padding-top: clamp(70px, 8vw, 118px); }
 .sx-home .sx-quote-section { padding-bottom: 12px; }
 .sx-home .sx-panel {
@@ -74,12 +78,11 @@
 .sx-handover-frame { position: relative; }
 .sx-handover img {
   position: relative; z-index: 4;
-  width: 100%; height: clamp(230px, 47vh, 460px); object-fit: cover; object-position: center 42%;
+  width: 100%; height: clamp(230px, 47vh, 460px); object-fit: cover; object-position: center 64%;
   display: block; border-radius: 16px; box-shadow: 0 12px 32px -16px #102d2680;
 }
 [data-theme='night'] .sx-handover img { filter: brightness(.78) saturate(.85); }
 .sx-handover [data-route=end] { position: absolute; left: -8%; bottom: 12%; }
-.sx-handover figcaption { padding-top: 9px; color: var(--ink); font-size: .8rem; font-style: italic; text-align: right; }
 .sx-milestone { position: absolute; width: 0; height: 0; }
 .sx-milestone > span {
   opacity: var(--sign-opacity, 1);
@@ -111,15 +114,18 @@
 [data-theme='night'] .sx-underpass { filter: brightness(.63); }
 .sx-home .sx-industries {
   position: relative; isolation: isolate; overflow: hidden;
+  background-color: #e4eee5;
+  border-block: 1px solid #b2c7b9;
 }
 .sx-home .sx-industries::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, var(--card) 14%, color-mix(in srgb, var(--card) 96%, transparent) 48%,
-    color-mix(in srgb, var(--card) 70%, transparent)),
-    var(--band-photo) center 48% / cover;
+  background: url('/assets/shipper_hero.jpg') center 48% / cover;
+  opacity: .44;
+  mask-image: linear-gradient(105deg, black, rgb(0 0 0 / .46) 48%, black);
   filter: saturate(.76);
 }
-.sx-home .sx-industries { --band-photo: url('/assets/shipper_hero.jpg'); }
+[data-theme='night'] .sx-home .sx-industries { background-color: #142b24; border-color: #3a584b; }
+[data-theme='night'] .sx-home .sx-industries::before { opacity: .32; }
 @media (min-width:760px) and (max-width:1079px) {
   .sx-home .sx-breakdown { margin-top: 0; }
   .sx-home .sx-pricing-copy { max-width: 67%; }

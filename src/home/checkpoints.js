@@ -23,7 +23,7 @@ export const CHECKPOINTS = {
   },
   Delivery: {
     icon: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 14l3 3 5-6',
-    bullets: ['Verify the handoff', 'Review delivery records'],
+    bullets: ['Verify the handoff', 'Capture and upload delivery photos'],
     thumbnail: '/assets/home/scene/receiving-photos-640.webp',
   },
 };
