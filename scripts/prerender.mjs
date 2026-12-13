@@ -1,12 +1,12 @@
 // Prerenders every public route into static HTML after `vite build`:
-// dist/index.html for "/", dist/<route>/index.html for the others, each with its
+// dist/index.html for "/", dist/<route>.html for the others, each with its
 // own title, description, canonical and social tags from src/seo/routes.js.
 // dist/app.html stays the untouched SPA shell for anything else.
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 fs.writeFileSync(path.join(dist, 'app.html'), shell);
@@ -43,7 +43,9 @@ for (const route of Object.keys(routes.ROUTES)) {
     .replace(/<meta name="description"[^>]*>/, '')
     .replace('</head>', `${head}\n</head>`)
     .replace('<div id="root"></div>', `<div id="root" data-prerendered="${route}">${html}</div>`);
-  const file = route === '/' ? path.join(dist, 'index.html') : path.join(dist, route.slice(1), 'index.html');
+  // dist/<route>.html (not <route>/index.html): Cloudflare Pages serves it at the
+  // slash-less URL used by the canonical tags and sitemap, with no 308 to "/<route>/".
+  const file = route === '/' ? path.join(dist, 'index.html') : path.join(dist, route.slice(1) + '.html');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, out);
   console.log(`prerendered ${route.padEnd(11)} ${(html.length / 1024).toFixed(1)} KB`);
