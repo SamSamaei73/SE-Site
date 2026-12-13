@@ -1,13 +1,13 @@
 .vt-stage {
-  --vt-white: #f5fbf7;
-  --vt-soft: #d4e3dd;
+  --vt-white: var(--ink-strong);
+  --vt-soft: var(--text-muted);
   --vt-tint: rgb(8 28 24 / .67);
   --vt-ease: cubic-bezier(.16,1,.3,1);
   position: relative; isolation: isolate; overflow: hidden; border-radius: 28px;
   padding: clamp(42px,5vw,72px) clamp(18px,3vw,42px);
-  background: #112f29; color: var(--vt-white); color-scheme: dark;
+  background: var(--surface-1); color: var(--vt-white); color-scheme: dark;
 }
-[data-theme=night] .vt-stage { --vt-tint: rgb(6 18 16 / .74); }
+.vt-stage { --vt-tint: rgb(6 18 16 / .74); }
 .vt-stage *, .vt-stage *::before, .vt-stage *::after { box-sizing: border-box; }
 .vt-photo, .vt-shade { position: absolute; pointer-events: none; }
 .vt-stage .vt-photo { inset: -3%; width: 106%; max-width: none; height: 106%; object-fit: cover; border-radius: 0; z-index: -3; }
@@ -29,7 +29,7 @@
 .vt-slot.is-featured .vt-card { padding-top: 60px; padding-bottom: 24px; border-color: #d5ffedbe; box-shadow: inset 0 1px 0 #fff8,0 20px 48px -24px #000b,0 0 28px -12px #acf2d997; }
 .vt-rim, .vt-sheen, .vt-glare { pointer-events: none; position: absolute; inset: 0; border-radius: inherit; z-index: -1; }
 .vt-rim { padding: 1px; overflow: hidden; mask: linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0); }
-.vt-rim::before { content: ""; position: absolute; inset: -75%; background: conic-gradient(transparent 4%,#f9d29c 13%,transparent 19% 33%,white 40%,transparent 49%,#9adacb 64%,transparent 72% 80%,#fff 89%,transparent 98%); }
+.vt-rim::before { content: ""; position: absolute; inset: -75%; background: conic-gradient(transparent 4%,var(--primary) 13%,transparent 19% 33%,white 40%,transparent 49%,#9adacb 64%,transparent 72% 80%,#fff 89%,transparent 98%); }
 .vt-sheen { background: radial-gradient(75% 32% at 12% -4%,#ffffff43,transparent 80%),linear-gradient(117deg,transparent 38%,#ffffff0a 46%,transparent 54%); }
 .vt-glare { opacity: 0; background: radial-gradient(240px at var(--glare-x,50%) var(--glare-y,20%),#ffffff24,transparent); }
 .vt-stage .vt-badge { position: absolute; right: 16px; top: 15px; padding: 4px 10px; border: 1px solid #b5e9cf66; border-radius: 99px; background: #173c31; color: #e3ffed; font-size: .69rem; font-weight: 650; }

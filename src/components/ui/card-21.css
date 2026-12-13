@@ -1,6 +1,6 @@
 .se-compare-frame {
-  --se-emerald: #10b981;
-  --se-panel: #073f32;
+  --se-emerald: var(--emerald-light);
+  --se-panel: var(--surface-1);
   position: relative;
   isolation: isolate;
   overflow: hidden;

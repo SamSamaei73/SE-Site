@@ -17,33 +17,8 @@ export function VanTop({ width = 92 }) {
   const logoW = h * 0.62; // spans the roof's width once turned
   return (
     <div className="sx-van-photo" style={{ width, height: h }} aria-hidden="true">
-      {/* restrained headlight beams, shown only at night */}
-      <svg className="sx-van-lights" viewBox="0 0 100 37" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <linearGradient id="vanBeam" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#fff3cf" stopOpacity=".5" />
-            <stop offset="1" stopColor="#fff3cf" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M97 8 L150 -2 L150 16 L97 13 Z" fill="url(#vanBeam)" />
-        <path d="M97 24 L150 21 L150 39 L97 29 Z" fill="url(#vanBeam)" />
-      </svg>
       <img className="sx-van-body" src="/assets/home/scene/van-top.webp" width="520" height="192" alt="" decoding="async" />
       <img className="sx-van-logo" src={LOGO} alt="" style={{ width: logoW, left: '40%' }} />
     </div>
   );
-}
-
-// The interior is below the van. The arch and wing walls are cut from the
-// same photograph and paint above it, so the roof hides the van as it enters.
-export function DockUnderpass({ start, road, van }) {
-  const pose = {
-    left: start.x, top: start.y, width: road * 2.06, height: van * .9,
-    transform: `rotate(${start.angle - Math.PI / 2}rad) translate(-50%, -31%)`,
-  };
-  const image = '/assets/home/scene/dock-underpass.webp';
-  return <>
-    <img className="sx-portal-back" src={image} alt="" style={pose} />
-    <img className="sx-underpass" src={image} alt="" style={pose} />
-  </>;
 }

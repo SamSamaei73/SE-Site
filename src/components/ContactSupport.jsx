@@ -7,7 +7,7 @@ export default function ContactSupport() {
     <section id="contact-support" className="section sx-contact-support sx-photo-wash" aria-labelledby="contact-support-title">
       <div className="container">
         <div className="text-center sx-contact-intro">
-          <h2 id="contact-support-title">Contact &amp; Support</h2>
+          <h2 id="contact-support-title">Contact &amp; Dispate</h2>
         </div>
         <div className="card-glass sx-contact-card">
           <div className="sx-contact-details">
@@ -71,7 +71,7 @@ export default function ContactSupport() {
             <h3>Quick Links</h3>
             <div className="btn-group">
               <Link to="/shippers">For Shippers</Link><Link to="/carriers">For Carriers</Link>
-              <Link to="/about#reviews">Reviews</Link><Link to="/#quote">Get a Quote</Link><a href={SIGN_IN_URL}>Account Login</a>
+              <Link to="/about#reviews">Reviews</Link><Link to="/#quote">Check Route & Availability</Link><a href={SIGN_IN_URL}>Account Login</a>
             </div>
           </nav>
         </div>

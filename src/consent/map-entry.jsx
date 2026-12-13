@@ -1,16 +1,22 @@
-import '../styles/filled-buttons.css';
+import '../theme/clearLegacyPreference.js';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { useSiteTheme } from '../theme/useSiteTheme.js';
-import LinkedInLink from '../components/LinkedInLink.jsx';
-import CookieConsent, { CookieSettingsButton } from './CookieConsent.jsx';
+import QuoteCard from '../home/QuoteCard.jsx';
+import '../styles/ui.css';
+import '../styles/styles.css';
+import '../home/home.css';
+import '../styles/filled-buttons.css';
 
-function MapCookieSettings() {
-  useSiteTheme();
-  return <><LinkedInLink>LinkedIn</LinkedInLink><CookieSettingsButton /><CookieConsent /></>;
+function EmbeddedDemo() {
+  useEffect(() => {
+    const root = document.getElementById('demo');
+    const observer = new ResizeObserver(() => {
+      window.parent.postMessage({ type: 'truck-map-resize', height: root.offsetHeight }, '*');
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+  return <div className="sx-quote-anchor"><QuoteCard /></div>;
 }
 
-// When embedded, the map supplies only its functional services. The host
-// marketing page already owns the banner and its Google Ads integration.
-if (window.top === window) {
-  createRoot(document.getElementById('map-cookie-settings')).render(<MapCookieSettings />);
-}
+if (self !== top) createRoot(document.getElementById('demo')).render(<EmbeddedDemo />);

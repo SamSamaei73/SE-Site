@@ -1,52 +1,31 @@
 /* Smart Expedite Design System - Dark theme with Emerald accent */
 /* Fonts are self-hosted via @fontsource (imported in main.jsx). */
 
-/* CSS Variables */
 :root {
-  /* Shared theme tokens (day). The legacy names are kept so existing components follow the theme. */
-  --background: #f6f8f2;
-  --foreground: #22362a;
-  --card: #ffffff;
-  --card-foreground: #22362a;
-  --primary: #10B981;
-  --primary-foreground: #052e24;
-  --emerald: #047857;
-  --emerald-dark: #065f46;
-  --emerald-light: var(--emerald);
-  --emerald-subtle: rgba(16, 185, 129, 0.08);
-  --text: #3a4f42;
-  --text-muted: #55685c;
-  --text-muted-2: #66786c;
-  --muted-foreground: #5a6d61;
-  --border: #dbe4d5;
-  --border-light: #e6ece1;
-  --ink-strong: #10291b;
-  --line: #dbe4d5;
-  --surface-1: #ffffff;
-  --surface-2: #eef4ea;
-  --scrim: rgba(16, 41, 27, 0.05);
+  color-scheme: only dark;
+  --background: #0A0A0A;
+  --surface-1: #0B1B16;
+  --surface-2: #111111;
+  --card: var(--surface-2);
+  --primary: #0B8E62;
+  --emerald-light: #1EEBA7;
+  --emerald: var(--emerald-light);
+  --emerald-dark: #076d4e;
+  --emerald-subtle: rgb(11 142 98 / .16);
+  --ink-strong: #FFFFFF;
+  --primary-foreground: var(--ink-strong);
+  --foreground: #C2C2C2;
+  --card-foreground: var(--foreground);
+  --text: var(--foreground);
+  --text-muted: var(--foreground);
+  --muted-foreground: var(--foreground);
+  --text-muted-2: #a9afac;
+  --border: rgb(255 255 255 / .10);
+  --border-light: rgb(255 255 255 / .06);
+  --field-border: #52655d;
+  --line: var(--border);
+  --scrim: rgb(10 10 10 / .76);
   --radius: 14px;
-}
-[data-theme='night'] {
-  --background: #0b1510;
-  --foreground: #d6e4d9;
-  --card: #102019;
-  --card-foreground: #d6e4d9;
-  --emerald: #34d399;
-  --emerald-dark: #047857;
-  --emerald-light: #6ee7b7;
-  --emerald-subtle: rgba(16, 185, 129, 0.12);
-  --text: #c9d8cd;
-  --text-muted: #a3b7a9;
-  --text-muted-2: #8ea393;
-  --muted-foreground: #9fb3a5;
-  --border: #243a2c;
-  --border-light: #1d3124;
-  --ink-strong: #eef6ea;
-  --line: #263c2e;
-  --surface-1: #102019;
-  --surface-2: #16281d;
-  --scrim: rgba(0, 0, 0, 0.35);
 }
 
 /* Reset & Base */

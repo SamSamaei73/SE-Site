@@ -1,10 +1,9 @@
 .sx-home .sx-journey > .sx-hero {
-  --sky: 247 246 234;
+  --sky: 11 27 22;
   --scene-depth: clamp(200px, 21vw, 320px);
   padding: 0;
   background: radial-gradient(ellipse at 50% 30%, rgb(var(--sky) / .48), transparent 68%);
 }
-[data-theme='night'] .sx-home .sx-journey > .sx-hero { --sky: 14 29 24; }
 .sx-home .sx-hero .sx-hero-copy {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   max-width: 1120px; min-height: min(86svh, 1080px);
@@ -21,7 +20,7 @@
 .sx-home .sx-hero .sx-hero-actions { margin-top: 16px; }
 .sx-home .sx-hero .sx-hero-account { margin-top: 1px; }
 .sx-home .sx-hero-account a {
-  position: relative; isolation: isolate; color: var(--forest);
+  position: relative; isolation: isolate; color: var(--green);
 }
 .sx-home .sx-hero-account a::before {
   content: ''; position: absolute; inset: 9px -7px; z-index: -1; border-radius: 12px;
@@ -34,15 +33,17 @@
   mask-image: linear-gradient(to bottom, black calc(100% - 80px), transparent);
   mask-composite: add;
 }
-.sx-home .sx-plate-dock .sx-plate-inner {
+.sx-home .sx-plate-dock .sx-plate-inner, .sx-home .sx-yard-van-layer {
   position: absolute; width: max(100%, 620px); left: 0; bottom: auto;
   top: calc(100% - var(--scene-depth) - clamp(112px, 18vw, 324px));
+}
+.sx-home .sx-plate-dock .sx-plate-inner {
   /* Reveal the shared map through the sky while keeping the vehicles opaque. */
   mask-image: linear-gradient(to bottom, transparent 4%, rgb(0 0 0 / .3) 19%, black 35%);
 }
 @media (max-width: 620px) {
   .sx-home .sx-hero .sx-hero-copy { min-height: 0; padding-top: calc(var(--hdr-clear) + clamp(20px, 4svh, 36px)); }
-  .sx-home .sx-plate-dock .sx-plate-inner { left: calc((100% - 620px) * .34); }
+  .sx-home .sx-plate-dock .sx-plate-inner, .sx-home .sx-yard-van-layer { left: calc((100% - 620px) * .34); }
   .sx-home .sx-hero .sx-tagline { gap: 10px; margin-top: 8px; }
   .sx-home .sx-hero .sx-hero-sub { max-width: 35ch; margin-top: 6px; }
   .sx-home .sx-hero .sx-hero-actions { margin-top: 10px; }
@@ -53,3 +54,21 @@
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 }
+
+/* Registered to the 200 × 260 crop at (596, 211) in the original 1536 × 864 plate. */
+.sx-departure-foreground, .sx-road-van-layer { position: absolute; inset: 0; pointer-events: none; }
+.sx-departure-foreground { z-index: 2; overflow: clip; }
+.sx-yard-van-layer { aspect-ratio: 1536 / 864; }
+.sx-road-van-layer { z-index: 3; }
+.sx-yard-parked {
+  position: absolute; left: 38.80208333%; top: 24.42129630%;
+  width: 13.02083333%; height: 30.09259259%;
+}
+.sx-yard-parked { transform-origin: 52% 58.46153846%; }
+.sx-parked-cutout {
+  position: absolute; left: 52%; top: 58.46153846%; height: 58.08%; width: auto; max-width: none;
+  transform: translate(-50%, -50%); filter: drop-shadow(2px 3px 2px #16171366);
+}
+.sx-yard-origin, .sx-yard-join { position: absolute; width: 0; height: 0; }
+.sx-yard-origin { left: 45.57291667%; top: 42.01388889%; }
+.sx-yard-join { left: 48.17708333%; top: 51.38888889%; }

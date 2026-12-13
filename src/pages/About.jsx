@@ -71,7 +71,7 @@ export default function About() {
       <section className="section sx-scan"><div className="container">
         <h2>Experience Freight Done Right</h2>
         <p>Whether you're shipping time-critical cargo or hauling expedited loads, we're here to make it better.</p>
-        <div className="btn-group"><Link to="/#quote" className="btn btn-primary">Get a Quote</Link><a href="#contact-support" className="btn btn-secondary">Contact Us</a></div>
+        <div className="btn-group"><Link to="/#quote" className="btn btn-primary">Check Route & Availability</Link><a href="#contact-support" className="btn btn-secondary">Contact Us</a></div>
       </div></section>
     </Layout>
   );

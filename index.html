@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0A0A0A">
+  <style>html { color-scheme: only dark; background: #0A0A0A; color: #fff; }</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Request offers from cargo van and straight truck carriers for time-critical freight.">
   <title>Smart Expedite | Expedited Freight Services</title>
   <link rel="icon" href="/assets/Logo.jpg" type="image/jpeg">
-  <script>
-    // Apply the last known Chicago day/night theme before first paint (refreshed by the app).
-    try { var t = JSON.parse(localStorage.getItem('se.theme') || 'null'); if (t && t.until > Date.now()) document.documentElement.dataset.theme = t.theme; } catch (e) {}
-  </script>
 </head>
 <body>
   <div id="root"></div>

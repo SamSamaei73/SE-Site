@@ -11,15 +11,14 @@ import { JourneySections, AfterSections } from '../home/HomeSections.jsx';
 import ScenePlate from '../home/ScenePlate.jsx';
 import '../home/journey.css';
 
-// The original logo on the parked vans: rear doors of the two vans at the opened bays,
-// side panel and rear doors of the van by the lawn (percent of the dock photo).
-const DOCK_DECALS = [
-  { x: 47.5, y: 41.1, w: 3.6 },
+import { WEB_APP_URL } from '../home/links.js';
+
+// The departing van has its side-door logo in the cutout.
+const STATIONARY_DECALS = [
   { x: 58.3, y: 40.5, w: 3.6 },
   { x: 79.8, y: 46.4, w: 5, t: 'rotate(12deg) skewX(-10deg)' },
   { x: 85.8, y: 48.6, w: 3.3 },
 ];
-import { WEB_APP_URL } from '../home/links.js';
 
 const TITLE = 'Expedited Freight Marketplace | Smart Expedite';
 const DESCRIPTION = 'Request offers from verified cargo van and straight truck carriers for time-critical freight. Smart Expedite Marketplace: direct, transparent, secure.';
@@ -44,22 +43,26 @@ export default function Home() {
               <p className="sx-hero-sub">Request offers from cargo van and straight truck carriers for your time-critical freight.</p>
               <div className="sx-row sx-row-center sx-hero-actions">
                 <a className="sx-btn sx-btn-primary" href={WEB_APP_URL}>Open Web App</a>
-                <a className="sx-btn sx-btn-outline" href="#quote">Get a Quote</a>
+                <a className="sx-btn sx-btn-outline" href="#quote">Check Route & Availability</a>
               </div>
             </div>
             <div className="sx-dock" aria-hidden="true">
-              {/* The van parks at the open bay; the route starts there. */}
-              <ScenePlate
-                name="dock"
-                priority
-                sizes="(max-width: 620px) 620px, (min-width: 1800px) 1800px, 100vw"
-                points={[{ x: 25.7, y: 56.8, route: 'start' }]}
-                decals={DOCK_DECALS}
-              />
+              <ScenePlate name="dock" photo="dock-departure" priority decals={STATIONARY_DECALS}
+                sizes="(max-width: 620px) 620px, (min-width: 1800px) 1800px, 100vw">
+                <span className="sx-yard-origin" data-route="parked" />
+                <span className="sx-yard-join" data-route="apron" />
+              </ScenePlate>
+            </div>
+            <div className="sx-departure-foreground" aria-hidden="true">
+              <div className="sx-yard-van-layer">
+                <div className="sx-yard-parked">
+                  <img className="sx-parked-cutout" src="/assets/home/scene/van-departure-front.webp" fetchPriority="high" alt="" />
+                </div>
+              </div>
             </div>
           </section>
 
-          <section id="quote" className="sx-quote-section" aria-label="Request carrier offers">
+          <section id="quote" className="sx-quote-section" aria-label="Check Route & Availability">
             <div className="sx-wrap">
               <div className="sx-quote-anchor" data-route-stage data-pin="Create shipment" data-solid>
                 <QuoteCard />
@@ -95,7 +98,7 @@ export default function Home() {
             <h2 id="close-title" className="sx-h2">Ready to move time-critical freight?</h2>
             <div className="sx-row sx-row-center">
               <a className="sx-btn sx-btn-primary" href={WEB_APP_URL}>Open Web App</a>
-              <a className="sx-btn sx-btn-outline" href="#quote">Get a Quote</a>
+              <a className="sx-btn sx-btn-outline" href="#quote">Check Route & Availability</a>
             </div>
           </div>
         </section>

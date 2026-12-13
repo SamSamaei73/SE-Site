@@ -35,8 +35,7 @@ for (const route of Object.keys(routes.ROUTES)) {
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(m.title)}">
   <meta name="twitter:description" content="${esc(m.description)}">
-  <meta name="twitter:image" content="${m.image}">
-  <meta name="theme-color" content="#ffffff">${route === '/' ? '\n  <link rel="preload" href="/assets/home/logo.webp" as="image" type="image/webp">' : ''}
+  <meta name="twitter:image" content="${m.image}">${route === '/' ? '\n  <link rel="preload" href="/assets/home/logo.webp" as="image" type="image/webp">' : ''}
   <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
   const out = shell
     .replace(/<title>[\s\S]*?<\/title>/, '')

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildRoute, lengthAtY, pointAt } from './geometry.js';
-import { DockUnderpass, VanTop } from './scene.jsx';
+import { VanTop } from './scene.jsx';
 import { CHECKPOINTS } from './checkpoints.js';
 const MOBILE = 760;
 
@@ -18,6 +18,7 @@ export default function SceneLayers({ rootRef }) {
   const popupsRef = useRef(null);
   const clearanceRef = useRef({ popup: null, value: 1 });
   const vanRef = useRef(null);
+  const parkedRef = useRef(null);
   const state = useRef({ current: 0, target: 0, raf: 0, reduce: false });
 
   // ---------------------------------------------------------------- measure
@@ -25,6 +26,7 @@ export default function SceneLayers({ rootRef }) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    parkedRef.current = root.querySelector('.sx-yard-parked');
     let frame = 0;
     let mounted = true;
     const measure = () => {
@@ -92,6 +94,7 @@ export default function SceneLayers({ rootRef }) {
         }
       }
       st.current += step;
+      if (Math.abs(st.target - st.current) <= .5) st.current = st.target;
       paintVan(st.current);
       if (Math.abs(st.target - st.current) > 0.5) st.raf = requestAnimationFrame(tick);
       else { st.raf = 0; last = 0; }
@@ -131,14 +134,34 @@ export default function SceneLayers({ rootRef }) {
     const van = vanRef.current;
     if (!route || !van) return;
     const p = pointAt(route, len);
-    van.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.angle}rad)`;
-    van.style.opacity = '1';
-    const emergence = len / route.portalDepth;
-    van.style.filter = emergence < 1 ? `brightness(${.46 + .54 * emergence})` : '';
-    // The van starts inside the covered lane. Its tail must not protrude
-    // through the back edge of the foreshortened roof in the dock photograph.
-    if (emergence < .4) van.style.setProperty('--portal-clip', `inset(-150% -150% -150% ${34 - 85 * emergence}%)`);
-    else van.style.removeProperty('--portal-clip');
+    const progressToRoad = Math.min(1, len / route.handoffLength);
+    const blend = Math.max(0, Math.min(1, (progressToRoad - .62) / .30));
+    const fade = blend * blend * (3 - 2 * blend);
+    const parked = parkedRef.current;
+    if (parked && (fade < 1 || parked.style.opacity !== '0')) {
+      const turn = p.angle - route.start.angle;
+      parked.style.transform = `translate(${p.x - route.start.x}px, ${p.y - route.start.y}px) rotate(${turn}rad) scale(${1 - .08 * progressToRoad})`;
+      parked.style.opacity = fade === 1 ? '0' : '1';
+    }
+    // Both photographic views share the same center, heading and apparent length at the blend.
+    const settle = Math.max(0, Math.min(1, (len - route.handoffLength) / route.settleLength));
+    const scale = 1 + (route.handoffScale - 1) * (1 - settle * settle * (3 - 2 * settle));
+    van.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.angle}rad) scale(${scale})`;
+    van.style.opacity = fade > 0 ? '1' : '0';
+    van.style.filter = settle < 1 ? `brightness(${.86 + .14 * settle})` : '';
+    // A short feathered edge in page coordinates exchanges the two views at the same pixels.
+    // The wrappers stay still; only their vehicle children move.
+    if (fade > 0 && fade < 1) {
+      // Reveal the roof first so the outgoing windshield and nose stay together.
+      const cut = p.y + (fade - .5) * route.photoLength * 1.4;
+      const feather = route.photoLength * .12;
+      const local = cut - route.yardTop;
+      parked.parentElement.style.maskImage = `linear-gradient(transparent ${local - feather}px, black ${local + feather}px)`;
+      van.parentElement.style.maskImage = `linear-gradient(black ${cut - feather}px, transparent ${cut + feather}px)`;
+    } else if (van.parentElement.style.maskImage) {
+      parked.parentElement.style.maskImage = '';
+      van.parentElement.style.maskImage = '';
+    }
     // Reduced motion keeps the two original parked van poses. Read the same
     // scroll-to-road coordinate for captions without animating the vehicle.
     const progress = state.current.reduce ? targetLength(rootRef.current, route, false) : len;
@@ -181,14 +204,23 @@ export default function SceneLayers({ rootRef }) {
               <pattern id="sx-asphalt" patternUnits="userSpaceOnUse" width="256" height="256">
                 <image href="/assets/home/scene/asphalt.webp" width="256" height="256" />
               </pattern>
+              <linearGradient id="sx-apron-transition" gradientUnits="userSpaceOnUse" x1="0" x2="0"
+                y1={layout.apron.y} y2={layout.apron.y + layout.van * .65}>
+                <stop stopColor="white" stopOpacity="0" /><stop offset="1" stopColor="white" />
+              </linearGradient>
+              <mask id="sx-road-start" maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={h}>
+                <rect width={w} height={h} fill="url(#sx-apron-transition)" />
+              </mask>
             </defs>
-            <path d={layout.route.d} className="sx-road-shadow" style={{ strokeWidth: layout.road + 14 }} />
-            <path d={layout.route.d} className="sx-road-shoulder" style={{ strokeWidth: layout.road + 5 }} />
-            <path d={layout.route.d} className="sx-road-body" style={{ strokeWidth: layout.road }} />
-            {/* Two thin edge lines inset from the shoulder: a light stroke covered by a narrower asphalt stroke. */}
-            <path d={layout.route.d} className="sx-road-lines" style={{ strokeWidth: layout.road - 9 }} />
-            <path d={layout.route.d} className="sx-road-body" style={{ strokeWidth: layout.road - 13 }} />
-            <path d={layout.route.d} className="sx-road-dash" />
+            <g mask="url(#sx-road-start)">
+              <path d={layout.route.d} className="sx-road-shadow" style={{ strokeWidth: layout.road + 14 }} />
+              <path d={layout.route.d} className="sx-road-shoulder" style={{ strokeWidth: layout.road + 5 }} />
+              <path d={layout.route.d} className="sx-road-body" style={{ strokeWidth: layout.road }} />
+              {/* Two thin edge lines inset from the shoulder: a light stroke covered by a narrower asphalt stroke. */}
+              <path d={layout.route.d} className="sx-road-lines" style={{ strokeWidth: layout.road - 9 }} />
+              <path d={layout.route.d} className="sx-road-body" style={{ strokeWidth: layout.road - 13 }} />
+              <path d={layout.route.d} className="sx-road-dash" />
+            </g>
           </>
         )}
       </svg>
@@ -212,12 +244,13 @@ export default function SceneLayers({ rootRef }) {
           </div>;
         })}
       </div>
-      <div className="sx-van" ref={vanRef} style={{ opacity: 0 }}>
-        <div className="sx-van-inner" style={{ width: layout?.van || 92 }}>
-          <VanTop width={layout?.van || 92} />
+      <div className="sx-road-van-layer">
+        <div className="sx-van" ref={vanRef} style={{ opacity: 0 }}>
+          <div className="sx-van-inner" style={{ width: layout?.van || 92 }}>
+            <VanTop width={layout?.van || 92} />
+          </div>
         </div>
       </div>
-      {layout && <DockUnderpass start={layout.route.start} road={layout.road} van={layout.van} />}
     </div>
   );
 }
@@ -255,11 +288,24 @@ function targetLength(root, route, reducedMotion) {
   const scroll = -root.getBoundingClientRect().top;
   const vh = window.innerHeight;
   // Switch between two parked poses only while both stops are off screen.
-  if (reducedMotion) return scroll > route.start.y + vh * .15 ? route.length : 0;
-  // Start underneath the dock even on very tall screens. Reach the doorstep
+  if (reducedMotion) return scroll > route.clockStart + vh * .15 ? route.length : 0;
+  // Start at the photographed parking spot even on very tall screens. Reach the doorstep
   // with the photo around eye level, then stay parked as the reader continues.
-  const early = Math.max(0, vh * .56 - route.start.y) * Math.max(0, 1 - scroll / vh);
-  const focus = scroll + vh * .56 - early;
+  const early = Math.max(0, vh * .56 - route.clockStart) * Math.max(0, 1 - scroll / vh);
+  let focus = scroll + vh * .56 - early;
+  // Start rolling with the first scroll even when the photo sits below the viewport midpoint.
+  if (vh * .56 < route.clockStart && focus < route.clockJoin) {
+    const t = Math.max(0, scroll) / (route.clockJoin - vh * .56);
+    focus = route.clockStart + (route.clockJoin - route.clockStart) * t;
+  }
+  if (focus < route.clockJoin) {
+    const t = Math.max(0, (focus - route.clockStart) / (route.clockJoin - route.clockStart));
+    return t * route.handoffLength;
+  }
+  if (focus < route.rejoinY) {
+    const t = (focus - route.clockJoin) / (route.rejoinY - route.clockJoin);
+    focus = route.joinY + t * (route.rejoinY - route.joinY);
+  }
   const arrival = Math.max(0, Math.min(1, (focus - route.end.y + vh) / (vh * .7)));
   return lengthAtY(route, focus + vh * .13 * arrival);
 }
@@ -272,13 +318,19 @@ function computeLayout(root) {
     const r = el.getBoundingClientRect();
     return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
   };
-  const start = relative(root.querySelector('[data-route="start"]'));
+  const plate = relative(root.querySelector('.sx-plate-dock .sx-plate-inner'));
+  const onPlate = (x, y) => ({ x: plate.x + x * plate.w / 1536, y: plate.y + y * plate.h / 864 });
+  const start = relative(root.querySelector('[data-route="parked"]'));
+  const apron = relative(root.querySelector('[data-route="apron"]'));
+  const oldApron = onPlate(1536 * .257, 864 * .568);
   const end = relative(root.querySelector('[data-route="end"]'));
   const mobile = width < MOBILE;
   const van = Math.round(Math.max(48, Math.min(100, width * .078)));
   const road = Math.round(van * .57);
   const stages = [...root.querySelectorAll('[data-route-stage]')];
-  const controls = [start, { x: start.x, y: start.y + van * .95 }];
+  const lane = { x: oldApron.x, y: oldApron.y + van * .95 };
+  const controls = [start, onPlate(722, 405), apron, onPlate(747, 490),
+    onPlate(675, 528), { x: lane.x, y: oldApron.y + van * .70 }, lane];
   const stops = [];
   for (const el of stages) {
     const r = relative(el);
@@ -300,7 +352,17 @@ function computeLayout(root) {
   const deliveryPopupY = mobile ? photo.y + photo.h + 34 : end.y + 62;
   const approachX = mobile ? end.x : Math.max(width * .12, end.x - width * .12);
   controls.push({ x: approachX, y: photo.y - 24 }, { x: approachX, y: end.y - Math.min(150, width * .18) }, end);
-  const route = { ...buildRoute(controls), portalDepth: van * .85 };
+  const route = buildRoute(controls);
+  route.joinY = apron.y + van * .18;
+  route.handoffLength = lengthAtY(route, route.joinY);
+  route.yardTop = plate.y;
+  route.photoLength = plate.w * 165 / 1536;
+  // Retain the approved scroll interval for the departure while registering it to this bay.
+  route.clockStart = onPlate(0, 478).y - Math.max(6, Math.min(16, width * .0105));
+  route.clockJoin = oldApron.y + van * .18;
+  route.rejoinY = lane.y;
+  route.handoffScale = route.photoLength * .92 / van;
+  route.settleLength = van * 1.4;
   stops.push({ label: 'Delivery', y: end.y });
   const pins = stops.map(({ label, y }) => {
     const distance = lengthAtY(route, y);
@@ -314,5 +376,5 @@ function computeLayout(root) {
       popupY: label === 'Delivery' ? deliveryPopupY : width < 1080 ? y : p.y + 24,
       y: p.y - side * Math.cos(p.angle) * offset + (label === 'Delivery' ? van * .42 : 0) };
   });
-  return { key: width + '/' + height + route.d, width, height, route, pins, road, van };
+  return { key: width + '/' + height + route.d, width, height, route, pins, road, van, apron };
 }

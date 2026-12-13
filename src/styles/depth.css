@@ -1,17 +1,8 @@
-/* Shared marketing surfaces inherit the existing Chicago theme tokens. */
 .sx {
-  --relief-surface:linear-gradient(148deg,rgba(255,255,255,.98),rgba(247,251,247,.91));
-  --relief-line:#cbded2;
-  --relief-shadow:inset 0 1px 0 #fff,0 2px 4px #1038240a,0 14px 30px -19px #164f3380;
-  --relief-accent:#216444;
-  --map-opacity:.37;
-  --image-opacity:.14;
-}
-[data-theme='night'] .sx {
-  --relief-surface:linear-gradient(148deg,rgba(29,49,38,.96),rgba(15,31,24,.96));
-  --relief-line:#365746;
+  --relief-surface:linear-gradient(148deg,color-mix(in srgb,var(--surface-1) 96%,transparent),color-mix(in srgb,var(--card) 96%,transparent));
+  --relief-line:var(--border);
   --relief-shadow:inset 0 1px 0 #b2f4cc1f,0 0 0 1px #66c78c0c,0 16px 32px -16px #010e0ab3;
-  --relief-accent:#95dfaf;
+  --relief-accent:var(--emerald-light);
   --map-opacity:.43;
   --image-opacity:.13;
 }
@@ -28,8 +19,8 @@
 .sx .btn-primary, .sx .sx-btn-primary {
   box-shadow:inset 0 1px 0 #e9fff74d,0 2px 3px #123e261a,0 7px 13px -7px #164b32a8;
 }
-.sx :focus-visible { outline:3px solid var(--amber-ink); outline-offset:3px; }
-.sx :is(.hero,.sx-header) :focus-visible { outline-color:#ec9b49; box-shadow:0 0 0 2px #173b2a; }
+.sx :focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+.sx :is(.hero,.sx-header) :focus-visible { outline-color:var(--green); box-shadow:0 0 0 2px #173b2a; }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
   .sx-site .faq-item:hover, .sx-site a.card:hover { transform:translateY(-2px); border-color:var(--relief-accent); }
 }

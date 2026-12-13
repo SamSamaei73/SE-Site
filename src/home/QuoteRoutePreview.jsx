@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import { formatRouteMiles } from './quoteRouting.js';
+import { PICKUP_RADIUS_MILES, simulatedUnits } from './pickupAvailability.js';
+import { SUPPORT_URL } from './links.js';
 import './quote-route.css';
 
 const MAINLAND = [[25, -125], [49, -67]];
@@ -22,9 +24,9 @@ function RouteMap({ pickup, delivery, route }) {
         if (!active) return;
         map = L.map(element, {
           zoomControl: false, attributionControl: true, zoomSnap: 0,
-          dragging: false, touchZoom: false, doubleClickZoom: false, boxZoom: false,
-          scrollWheelZoom: false, keyboard: false, zoomAnimation: false,
+          zoomAnimation: false,
         });
+        L.control.zoom({ position: 'topright' }).addTo(map);
         map.attributionControl.setPrefix(false);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
@@ -64,7 +66,7 @@ function RouteMap({ pickup, delivery, route }) {
 
     const target = bounds.isValid() ? bounds : L.latLngBounds(MAINLAND);
     const options = bounds.isValid()
-      ? { maxZoom: 10, paddingTopLeft: [41, 36], paddingBottomRight: [41, 78] }
+      ? { maxZoom: 10, paddingTopLeft: [41, 82], paddingBottomRight: [41, 45] }
       : { padding: [12, 8] };
 
     function frame() {
@@ -90,7 +92,7 @@ function RouteMap({ pickup, delivery, route }) {
   }, [engine, pickup, delivery, route]);
 
   return <>
-    <div ref={container} className="sx-route-map" aria-label="Planned driving route map" />
+    <div ref={container} className="sx-route-map" role="region" aria-label="Planned driving route map" />
     {failed && <button type="button" className="sx-route-map-retry" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Reload map</button>}
   </>;
 }
@@ -106,15 +108,16 @@ function Stop({ type, place }) {
 export default function QuoteRoutePreview({ routing, equipment, options }) {
   const { pickup, delivery, route } = routing;
   const selected = options.find(option => option.value === equipment);
+  const showUnits = pickup.value && selected && selected.value !== 'help';
   let message = 'Enter pickup and delivery';
   let retry;
   if (pickup.error || delivery.error) {
-    message = pickup.error ? 'Pickup lookup failed' : 'Delivery lookup failed';
+    message = pickup.error ? 'Pickup ZIP: ' + pickup.error : 'Delivery ZIP: ' + delivery.error;
     retry = pickup.error ? pickup.retry : delivery.retry;
   } else if (pickup.loading || delivery.loading) {
     message = pickup.loading ? 'Finding pickup…' : 'Finding delivery…';
   } else if (route.error) {
-    message = 'Road route unavailable';
+    message = route.error;
     retry = route.retry;
   } else if (route.loading) {
     message = 'Calculating road route…';
@@ -136,12 +139,23 @@ export default function QuoteRoutePreview({ routing, equipment, options }) {
       <Stop type="Delivery" place={delivery.value} />
     </div>
     <div className="sx-route-geography">
-      <RouteMap pickup={pickup.value} delivery={delivery.value} route={route.value} />
+      <RouteMap pickup={pickup.pin} delivery={delivery.pin} route={route.value} />
       <div className="sx-route-info" role="status" aria-live="polite" aria-atomic="true">
-        {route.value ? <><span>Driving distance</span>
-          <strong>{formatRouteMiles(route.value.miles)}</strong></> : message}
-        {retry && <button type="button" onClick={retry}>Retry</button>}
+        <span>Estimated driving distance</span>
+        {route.value ? <strong>{formatRouteMiles(route.value.miles)}</strong> :
+          <div>{message}{(pickup.error || delivery.error || route.error) && <div className="sx-routing-actions">
+            {retry && <button type="button" onClick={retry}>Retry</button>}
+            <a href={SUPPORT_URL}>Contact Support</a>
+          </div>}</div>}
       </div>
+    </div>
+    <div className="sx-availability" role="status" aria-live="polite" aria-atomic="true">
+      <h3>Simulated availability</h3>
+      <p>{showUnits
+        ? <><strong>{simulatedUnits(pickup.value.zip, equipment)}</strong> units available within your pickup area.</>
+        : 'Enter a valid pickup ZIP and select a vehicle type.'}</p>
+      <p>Pickup radius: {PICKUP_RADIUS_MILES} miles</p>
+      <small>Demo estimate only. Actual carrier availability may differ.</small>
     </div>
   </section>;
 }

@@ -1,6 +1,6 @@
 /* Shared design for the internal public pages (Shippers, Carriers, Services, About,
    Contact and the policy pages). Builds on the homepage system in home.css and the
-   theme tokens in styles.css; every colour follows <html data-theme>. */
+   shared emerald palette in styles.css. */
 
 .sx-site { background: var(--background); color: var(--text); min-height: 100vh; }
 .sx-site main { display: block; }
@@ -23,7 +23,7 @@
 .sx-site .hero .hero-overlay { position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgba(8, 27, 16, .86) 0%, rgba(8, 27, 16, .62) 48%, rgba(8, 27, 16, .25) 100%); }
 .sx-site .hero .hero-glow { display: none; }
 .sx-site .hero :is(h1, h2, h3, p, li, strong, span) { color: #fff !important; }
-.sx-site .hero .text-emerald { color: #a6ecb4 !important; }
+.sx-site .hero .text-emerald { color: var(--emerald-light) !important; }
 .sx-site .hero p { color: rgba(255, 255, 255, .9) !important; font-size: 1.125rem; }
 .sx-site .hero .card { background: rgba(9, 26, 16, .55); border: 1px solid rgba(255, 255, 255, .18); backdrop-filter: blur(6px); box-shadow: none; }
 .sx-site .hero .btn-secondary { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .55); color: #fff; }
@@ -43,22 +43,19 @@
   .sx-hero-carriers { background-image: url('/assets/pages/carriers-1536.webp'); }
   .sx-hero-services { background-image: url('/assets/pages/services-1536.webp'); }
 }
-[data-theme='night'] .sx-hero-shippers { background-image: url('/assets/home/scene/dock-night-1536.webp'); }
-[data-theme='night'] .sx-hero-carriers { background-image: url('/assets/pages/carriers-night-1536.webp'); }
-[data-theme='night'] .sx-hero-services { background-image: url('/assets/pages/services-night-1536.webp'); }
 .sx-site .hero-ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: rgba(8, 27, 16, .72); border-top: 1px solid rgba(255, 255, 255, .14); }
 .sx-site .hero-ticker * { color: rgba(255, 255, 255, .9) !important; }
 
-/* Text-led page headers (About, Contact, policies): the homepage's warm morning band. */
-.sx-site .pt-hero { padding: calc(var(--hdr-clear) + clamp(12px, 2vw, 24px)) 0 clamp(40px, 5vw, 64px) !important; background: linear-gradient(180deg, #fbf7ec, var(--background)); border-bottom: 1px solid var(--line); }
-[data-theme='night'] .sx-site .pt-hero { background: linear-gradient(180deg, #0f1b15, var(--background)); }
+/* Text-led page headers (About, Contact, policies): the homepage's emerald gradient. */
+.sx-site .pt-hero { padding: calc(var(--hdr-clear) + clamp(12px, 2vw, 24px)) 0 clamp(40px, 5vw, 64px) !important; background: linear-gradient(180deg, var(--surface-1), var(--background)); border-bottom: 1px solid var(--line); }
+.sx-site .pt-hero { background: linear-gradient(180deg, var(--surface-1), var(--background)); }
 
 /* ---------------------------------------------------------------- components */
 .sx-site .card, .sx-site .feature-card, .sx-site .step-card, .sx-site .testimonial-card, .sx-site .pricing-card-mini, .sx-site .card-glass {
   background: var(--card); border: 1px solid var(--line); border-radius: 18px;
   box-shadow: 0 18px 40px -28px rgba(16, 41, 27, .35), 0 1px 3px rgba(16, 41, 27, .05);
 }
-[data-theme='night'] .sx-site :is(.card, .feature-card, .step-card, .testimonial-card, .pricing-card-mini, .card-glass) { box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .7); }
+.sx-site :is(.card, .feature-card, .step-card, .testimonial-card, .pricing-card-mini, .card-glass) { box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .7); }
 .sx-site .card-icon, .sx-site .icon-wrap, .sx-site .step-number { background: var(--emerald-subtle); color: var(--emerald-light); border-color: transparent; }
 .sx-site .btn { border-radius: 12px; min-height: 48px; font-weight: 700; transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, border-color .18s ease; }
 .sx-site .btn:hover { transform: translateY(-1px); }
@@ -66,14 +63,14 @@
 .sx-site .btn-primary { border-width: 1.5px; }
 .sx-site .btn-secondary { background: var(--surface-1); color: var(--ink-strong); border: 1.5px solid var(--border); }
 .sx-site .btn-secondary:hover { border-color: var(--emerald); }
-.sx-site :focus-visible { outline: 3px solid #e8892e; outline-offset: 2px; }
+.sx-site :focus-visible { outline: 3px solid var(--emerald-light); outline-offset: 2px; }
 .sx-site .form-label { color: var(--ink-strong); font-weight: 600; }
 .sx-site .form-input, .sx-site .form-select, .sx-site .form-textarea {
-  background: var(--surface-1); color: var(--ink-strong); border: 1.5px solid var(--border); border-radius: 11px; min-height: 48px;
+  background: var(--surface-1); color: var(--ink-strong); border: 1.5px solid var(--field-border); border-radius: 11px; min-height: 48px;
 }
 .sx-site .form-input::placeholder, .sx-site .form-textarea::placeholder { color: var(--text-muted-2); }
 .sx-site .form-input:focus, .sx-site .form-select:focus, .sx-site .form-textarea:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 4px var(--emerald-subtle); }
-[data-theme='night'] .sx-site .form-input[type='date'] { color-scheme: dark; }
+.sx-site .form-input[type='date'] { color-scheme: dark; }
 .sx-site .role-radio { background: var(--surface-1); border-color: var(--border); color: var(--ink-strong); }
 .sx-site .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 .sx-site .faq-question { color: var(--ink-strong); }
@@ -107,12 +104,12 @@
 
 /* ---------------------------------------------------------------- footer */
 .sx-footer { background: #0e2116; color: #cfe0d3; padding: 64px 0 28px; }
-[data-theme='night'] .sx-footer { background: #07100b; border-top: 1px solid #1d3124; }
+.sx-footer { background: var(--background); border-top: 1px solid var(--border); }
 .sx-footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
 .sx-footer-logo { display: block; width: fit-content; background: #f3f6f2; border-radius: 12px; padding: 8px 12px; line-height: 0; }
 .sx-footer-logo img { width: 96px; height: auto; }
-.sx-footer .sx-footer-tag { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .2em .8em; margin: 14px 0 6px; font: 600 15px/1.45 var(--font-display, 'Space Grotesk', sans-serif); letter-spacing: .06em; color: #9be3a9 !important; }
-.sx-footer p { color: #b9ccbf; font-size: 14.5px; line-height: 1.65; max-width: 44ch; margin: 0; }
+.sx-footer .sx-footer-tag { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .2em .8em; margin: 14px 0 6px; font: 600 15px/1.45 var(--font-display, 'Space Grotesk', sans-serif); letter-spacing: .06em; color: var(--emerald-light) !important; }
+.sx-footer p { color: var(--text-muted); font-size: 14.5px; line-height: 1.65; max-width: 44ch; margin: 0; }
 .sx-footer-apps { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; }
 .sx-footer-badges { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .sx-footer-badges img { display: block; width: auto; height: 60px; }
@@ -121,16 +118,16 @@
 .sx-footer-contact { display: grid; justify-items: start; margin-top: 12px; font-style: normal; }
 .sx-footer-contact a { display: inline-flex; align-items: center; min-height: 32px; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .sx-footer-contact a { min-height: 44px; } }
-.sx-footer a { color: #dfece3; text-decoration: none; }
+.sx-footer a { color: var(--emerald-light); text-decoration: none; }
 .sx-footer a:hover { color: #fff; text-decoration: underline; }
-.sx-footer-apps a { font-weight: 600; color: #9be3a9; min-height: 32px; display: inline-flex; align-items: center; }
+.sx-footer-apps a { font-weight: 600; color: var(--emerald-light); min-height: 32px; display: inline-flex; align-items: center; }
 .sx-footer-col h2 { font: 700 15px var(--font-display, 'Space Grotesk', sans-serif); color: #fff !important; margin: 0 0 14px; letter-spacing: 0; }
 .sx-footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .sx-footer-col a { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; }
 .sx-footer-bottom { display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .12); }
 .sx-footer-bottom p { font-size: 13px; }
 .sx-footer-bottom ul { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
-.sx-footer-bottom a { font-size: 13px; color: #b9ccbf; min-height: 32px; display: inline-flex; align-items: center; }
+.sx-footer-bottom a { font-size: 13px; color: var(--text-muted); min-height: 32px; display: inline-flex; align-items: center; }
 @media (max-width: 900px) { .sx-footer-grid { grid-template-columns: 1fr 1fr; } .sx-footer-brand { grid-column: 1 / -1; } }
 @media (max-width: 520px) {
   .sx-footer { padding-top: 40px; }
@@ -152,7 +149,7 @@
 .sx-site .form-label { text-transform: none; letter-spacing: 0; font-size: 14.5px; }
 /* Hero stat cards sit on the photo: always light text. */
 .sx-site .hero .card * { color: rgba(255, 255, 255, .88) !important; }
-.sx-site .hero .card :is(.stat-number, h3, h4, strong, [class*='number']) { color: #a6ecb4 !important; }
+.sx-site .hero .card :is(.stat-number, h3, h4, strong, [class*='number']) { color: var(--emerald-light) !important; }
 /* Promoted headings keep their visual size: card titles (h3) and panel/name titles (h2). */
 .sx-site :is(.card, .feature-card, .step-card, .pricing-card-mini, .testimonial-card) h3 { font-size: 1.125rem; line-height: 1.3; margin-bottom: .4rem; }
 .sx-site h2[data-size='h3'] { font-size: 1.25rem; letter-spacing: -0.01em; margin-bottom: .5rem; }
@@ -211,7 +208,13 @@
 .sx-speed-intro { margin-bottom: 2rem; }
 .sx-site .sx-speed-intro .section-label { display: block; }
 .sx-speed-intro p { margin-inline: auto; }
-.sx-speed-services { margin-bottom: 1.5rem; }
+.sx-speed-services {
+  --relief-shadow: inset 0 1px 0 #fff, 0 3px 7px -2px #104b351c, 0 12px 26px -12px #10583b55;
+  margin-bottom: 1.5rem;
+}
+.sx-speed-services {
+  --relief-shadow: inset 0 1px 0 #9be8c433, 0 0 0 1px #10b98126, 0 9px 22px -6px #020c08cc, 0 0 18px -8px #10b98155;
+}
 .sx-speed-services .card:last-child { grid-column: 1 / -1; }
 .sx-site .sx-speed-subtitle { color: var(--relief-accent); font-weight: 600; margin-bottom: 1rem; }
 .sx-speed-services .feature-list { margin-block: 1rem; }

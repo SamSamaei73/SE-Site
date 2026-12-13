@@ -1,44 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-// The legacy quote map uses US Nominatim lookups and OSRM's driving profile.
-const NOMINATIM = 'https://nominatim.openstreetmap.org';
-const OSRM = 'https://router.project-osrm.org/route/v1/driving';
-let nextLookup = 0;
+const ZIP_API = 'https://api.zippopotam.us/us/';
+const ROUTER = 'https://router.project-osrm.org';
+const ZIP_NOT_FOUND = 'No exact US ZIP match was found.';
+const NO_ROAD = 'No nearby driving point could be verified for this ZIP.';
+const NO_ROUTE = 'No supported driving route was found between these ZIPs.';
 
-async function readJson(url, signal) {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Service unavailable');
-  return response.json();
-}
-
-// Pace lookups when both locations are committed together.
-async function lookup(path, params, signal) {
-  const start = Math.max(Date.now(), nextLookup);
-  nextLookup = start + 1050;
-  await new Promise(resolve => setTimeout(resolve, start - Date.now()));
-  signal.throwIfAborted();
-  return readJson(NOMINATIM + path + '?' + new URLSearchParams({ ...params, format: 'json', addressdetails: '1' }), signal);
-}
-
-function city(address) {
-  return address.city || address.town || address.village || address.hamlet;
-}
-
-async function geocode(query, signal, placeCache) {
-  const key = query.toLowerCase();
-  if (placeCache.has(key)) return placeCache.get(key);
-  const [hit] = await lookup('/search', { q: query, countrycodes: 'us', limit: '1' }, signal);
-  if (!hit || !validPoint([Number(hit.lon), Number(hit.lat)])) throw new Error('Location not found');
-  let address = hit.address || {};
-  if (!city(address) && /^\d{5}$/.test(query)) {
-    const nearby = await lookup('/reverse', { lon: hit.lon, lat: hit.lat, zoom: '18' }, signal);
-    address = { ...address, ...nearby.address };
+async function readJson(url, signal, missing, unavailable) {
+  let response;
+  try {
+    response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+    if (response.ok) return await response.json();
+  } catch {
+    throw new Error(unavailable);
   }
-  const region = address['ISO3166-2-lvl4']?.replace(/^US-/, '') || address.state;
-  const name = city(address) || address.municipality || hit.name || query;
-  const place = { label: [name, region].filter(Boolean).join(', '), coords: [Number(hit.lat), Number(hit.lon)] };
-  placeCache.set(key, place);
-  return place;
+  throw new Error([400, 404].includes(response.status) ? missing : unavailable);
 }
 
 function validPoint(point) {
@@ -46,19 +22,45 @@ function validPoint(point) {
     && Number.isFinite(point[1]) && Math.abs(point[1]) <= 90;
 }
 
-async function drive(waypoints, signal) {
-  const data = await readJson(OSRM + '/' + waypoints + '?overview=full&geometries=geojson&steps=false', signal);
-  const route = data.routes?.[0];
-  const line = route?.geometry?.coordinates;
-  if (data.code !== 'Ok' || route?.geometry?.type !== 'LineString' || !Array.isArray(line) || line.length < 2
-      || !line.every(validPoint) || !Number.isFinite(route.distance) || route.distance < 0) {
-    throw new Error('Driving route unavailable');
-  }
-  return { points: line.map(([lng, lat]) => [lat, lng]), miles: route.distance / 1609.34 };
+async function lookupZip(zip, signal) {
+  const data = await readJson(ZIP_API + zip, signal, ZIP_NOT_FOUND, 'The ZIP lookup service is unavailable.');
+  const record = data.places?.[0];
+  if (data['post code'] !== zip || data['country abbreviation'] !== 'US'
+      || !record?.['place name'] || !record['state abbreviation']) throw new Error(ZIP_NOT_FOUND);
+  const point = [record.longitude, record.latitude].map(v => v == null || String(v).trim() === '' ? NaN : Number(v));
+  if (!validPoint(point)) throw new Error(NO_ROAD);
+  return { zip, label: record['place name'] + ', ' + record['state abbreviation'], point };
 }
 
-// Results belong to their exact input. An edit hides the old result on that render,
-// including when the provider finishes a cancelled request out of order.
+async function nearestRoad(coordinates, signal) {
+  const data = await readJson(ROUTER + '/nearest/v1/driving/' + coordinates + '?number=1',
+    signal, NO_ROAD, 'The road lookup service is unavailable.');
+  const road = data.waypoints?.[0];
+  // Reject distant snaps, e.g. a postal point on an island with no mapped roads.
+  if (data.code !== 'Ok' || !validPoint(road?.location) || !Number.isFinite(road.distance)
+      || road.distance < 0 || road.distance > 10000) throw new Error(NO_ROAD);
+  return road.location;
+}
+
+async function drive(key, signal) {
+  const [, coordinates] = key.split('|');
+  const url = ROUTER + '/route/v1/driving/' + coordinates
+    + '?overview=full&geometries=geojson&steps=false&radiuses=5;5';
+  const data = await readJson(url, signal, NO_ROUTE, 'The driving route service is unavailable.');
+  const route = data.routes?.[0];
+  const line = route?.geometry?.coordinates;
+  const requested = coordinates.split(';').map(pair => pair.split(',').map(Number));
+  // GeoJSON line vertices may be rounded to five decimals by OSRM.
+  const matches = (point, expected) => validPoint(point)
+    && Math.abs(point[0] - expected[0]) < 0.00002 && Math.abs(point[1] - expected[1]) < 0.00002;
+  if (data.code !== 'Ok' || route?.geometry?.type !== 'LineString' || !Array.isArray(line) || line.length < 2
+      || !line.every(validPoint) || !Number.isFinite(route.distance) || route.distance < 0
+      || !requested.every((point, i) => matches(data.waypoints?.[i]?.location, point))
+      || !matches(line[0], requested[0]) || !matches(line.at(-1), requested[1])) throw new Error(NO_ROUTE);
+  return { points: line.map(([lng, lat]) => [lat, lng]), miles: route.distance / 1609.344 };
+}
+
+// An edit hides the old result on that render, even if a cancelled request completes later.
 function useRequest(key, request) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
@@ -66,10 +68,10 @@ function useRequest(key, request) {
     if (!key) { setResult(null); return; }
     const controller = new AbortController();
     let current = true;
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    const timeout = setTimeout(() => controller.abort(), 15000);
     request(key, controller.signal).then(
       value => { if (current) setResult({ key, attempt, value }); },
-      () => { if (current) setResult({ key, attempt, error: true }); },
+      err => { if (current) setResult({ key, attempt, error: err.message }); },
     ).finally(() => clearTimeout(timeout));
     return () => { current = false; controller.abort(); clearTimeout(timeout); };
   }, [key, request, attempt]);
@@ -78,18 +80,35 @@ function useRequest(key, request) {
   return { value: match?.value, error: match?.error, loading: Boolean(key && !match), retry: () => setAttempt(n => n + 1) };
 }
 
+function useStop(input, resolveZip) {
+  const zip = input.trim();
+  const formatError = zip && !/^\d{1,5}$/.test(zip) ? 'Enter an exact five-digit US ZIP code.' : '';
+  const lookup = useRequest(/^\d{5}$/.test(zip) ? zip : '', resolveZip);
+  const road = useRequest(lookup.value?.point.join(',') || '', nearestRoad);
+  const pin = useMemo(() => road.value && lookup.value && ({
+    label: lookup.value.label, coords: [road.value[1], road.value[0]],
+  }), [road.value, lookup.value]);
+  return {
+    ...lookup, pin, point: road.value, loading: lookup.loading || road.loading,
+    error: formatError || lookup.error || road.error,
+    retry: formatError ? undefined : lookup.error ? lookup.retry : road.retry,
+  };
+}
+
 export function formatRouteMiles(miles) {
-  return miles.toLocaleString('en-US', { maximumFractionDigits: miles < 1 ? 1 : 0 }) + ' mi';
+  return miles.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' miles';
 }
 
 export function useQuoteRoute(pickupQuery, deliveryQuery) {
-  const [placeCache] = useState(() => new Map());
-  const resolvePlace = useCallback((query, signal) => geocode(query, signal, placeCache), [placeCache]);
-  const pickup = useRequest(pickupQuery, resolvePlace);
-  const delivery = useRequest(deliveryQuery, resolvePlace);
-  const waypoints = pickup.value && delivery.value
-    ? [pickup.value, delivery.value].map(({ coords: [lat, lng] }) => lng + ',' + lat).join(';')
-    : '';
-  const route = useRequest(waypoints, drive);
+  const [cache] = useState(() => new Map());
+  const resolveZip = useCallback(async (zip, signal) => {
+    if (!cache.has(zip)) cache.set(zip, await lookupZip(zip, signal));
+    return cache.get(zip);
+  }, [cache]);
+  const pickup = useStop(pickupQuery, resolveZip);
+  const delivery = useStop(deliveryQuery, resolveZip);
+  const key = pickup.point && delivery.point
+    ? pickup.value.zip + '/' + delivery.value.zip + '|' + pickup.point.join(',') + ';' + delivery.point.join(',') : '';
+  const route = useRequest(key, drive);
   return { pickup, delivery, route };
 }

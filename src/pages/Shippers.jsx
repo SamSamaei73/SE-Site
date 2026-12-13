@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import { useRouteMeta } from '../seo/useRouteMeta.js';
-import MetricRing from '../components/MetricRing.jsx';
 import '../styles/freight-progress.css';
 import ShipmentTimeline from '../components/ShipmentTimeline.jsx';
 import InquiryButton from '../components/InquiryButton.jsx';
 import DetailList from '../components/DetailList.jsx';
-import { PREVIEW_POLICY } from '../home/indicativePricing.js';
 
 // The full shipment process (the homepage journey keeps one-line captions).
 const PROCESS = [
@@ -19,7 +17,6 @@ const PROCESS = [
 
 const PRICE_COMPONENTS = [
   { title: 'Carrier Rate', body: 'The amount quoted by the carrier.', icon: 'M2 6h12v11H2z M14 10h4l4 4v3h-8 M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4' },
-  { title: 'Platform Fee', body: `The public estimate uses ${PREVIEW_POLICY.shipperFeeBasisPoints / 100}% with a $${PREVIEW_POLICY.minimumShipperFee / 100} minimum.`, icon: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h6' },
   { title: 'Your Total', body: 'Review the carrier rate and applicable fees together before booking.', icon: 'M4 5h16v14H4z M8 10h8 M8 14h8' },
 ];
 
@@ -33,12 +30,12 @@ export default function Shippers() {
         <div className="hero-glow" />
         <div className="container" style={{ position: 'relative', zIndex: '3' }}>
           <div style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center', padding: '4rem 0' }}>
-            <h1>Request offers for your next expedited shipment.</h1>
+            <h1>Receive quotes directly from vetted carriers</h1>
             <p className="sx-hero-brief">Request offers from verified carriers and compare the full price before you book.</p>
             <div className="scroll-animate" data-delay="300">
               <div className="btn-group justify-center">
                 <Link to="/#quote" className="btn btn-primary">
-                  Get a Quote
+                  Check Route & Availability
                 </Link>{' '}
                 <Link to="/about#contact-support" className="btn btn-secondary">
                   Contact Operations
@@ -59,14 +56,13 @@ export default function Shippers() {
           <div className="sx-price-intro">
             <p className="section-label">Pricing Model</p>
             <h2 id="shipper-price-title">See Exactly What You Pay</h2>
-            <p>The public calculator gives an estimate. Review the final rate and applicable charges in your account.</p>
+            <p>Review the final rate and applicable charges in your account.</p>
           </div>
           <dl className="sx-price-ledger">
             {PRICE_COMPONENTS.map(({ title, body, icon }) => <div key={title} className={title === 'Your Total' ? 'sx-price-total' : undefined}>
               <dt>
-                {title === 'Platform Fee' ? <MetricRing id="shipper-platform-fee" value={`${PREVIEW_POLICY.shipperFeeBasisPoints / 100}%`} compact decorative /> :
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"
-                  strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={icon} /></svg>}
+                  strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={icon} /></svg>
                 {title}
               </dt>
               <dd>{body}</dd>
@@ -99,13 +95,13 @@ export default function Shippers() {
             ['box', 'Handling', 'Liftgate service, team drivers or site access requirements.'],
             ['route', 'Lane demand', 'Carrier availability on the requested route.'],
           ]} />
-          <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
+          <Link to="/#quote" className="btn btn-primary">Check Route & Availability</Link>
         </div>
       </section>
       <section className="section sx-scan"><div className="container">
         <h2>Ship with Transparency</h2>
         <div className="btn-group">
-          <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
+          <Link to="/#quote" className="btn btn-primary">Check Route & Availability</Link>
           <Link to="/about#contact-support" className="btn btn-secondary">Contact Operations</Link>
           <InquiryButton topic="Recurring lanes" prompt="Pickup regions, frequency and equipment">Discuss recurring lanes</InquiryButton>
         </div>

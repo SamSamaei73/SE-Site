@@ -1,22 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useQuoteRoute } from './quoteRouting.js';
-import QuoteEstimate from './QuoteEstimate.jsx';
 import QuoteRoutePreview from './QuoteRoutePreview.jsx';
-import { Link } from 'react-router-dom';
-import { PREVIEW_POLICY } from './indicativePricing.js';
-import { SHIPPER_REGISTER_URL, SIGN_IN_URL } from './links.js';
+import { SUPPORT_URL } from './links.js';
 
 // Equipment as the site already lists it (Home equipment slider, Services).
 export const EQUIPMENT = [
-  { value: 'cargo-van-low', image: 'van-low-roof', label: 'Cargo van, low roof' },
-  { value: 'cargo-van-high', image: 'van-high-roof', label: 'Cargo van, high roof' },
-  { value: 'sprinter-extended', image: 'van-extended', label: 'Extended Sprinter van' },
-  { value: 'straight-12-16', image: 'truck-small', label: 'Straight truck, 12–16 ft' },
-  { value: 'straight-17-20', image: 'truck-medium', label: 'Straight truck, 17–20 ft' },
-  { value: 'straight-20-26', image: 'truck-large', label: 'Straight truck, 20–26 ft' },
+  { value: 'cargo-van-low', maxLbs: 2500, image: 'van-low-roof', label: 'Cargo van, low roof' },
+  { value: 'cargo-van-high', maxLbs: 3000, image: 'van-high-roof', label: 'Cargo van, high roof' },
+  { value: 'sprinter-extended', maxLbs: 3000, image: 'van-extended', label: 'Extended Sprinter van' },
+  { value: 'straight-12-16', maxLbs: 7000, image: 'truck-small', label: 'Straight truck, 12–16 ft' },
+  { value: 'straight-17-20', maxLbs: 10000, image: 'truck-medium', label: 'Straight truck, 17–20 ft' },
+  { value: 'straight-20-26', maxLbs: 12000, image: 'truck-large', label: 'Straight truck, 20–26 ft' },
   { value: 'help', label: 'Not sure, help me choose' },
 ];
-const MAX_WEIGHT_LBS = PREVIEW_POLICY.publicWeightLimit;
+const MAX_WEIGHT_LBS = 10000;
 const EMPTY = {
   pickup: '', delivery: '', date: '', equipment: '', weight: '', pieces: '', notes: '',
   window: '', urgency: '', commodity: '', length: '', width: '', height: '', liftgate: false, team: false, twic: false,
@@ -27,19 +24,11 @@ function today() {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 }
-const isPlace = v => /^\d{5}$/.test(v.trim()) || (/[a-z]/i.test(v) && v.trim().length >= 3);
-
-function confirmedText(value) {
-  return typeof value === 'string' && isPlace(value) ? value.trim() : '';
-}
-
 function validate(step, v) {
   const e = {};
   if (step === 1) {
-    if (!v.pickup.trim()) e.pickup = 'Enter the pickup city and state, or its ZIP code.';
-    else if (!isPlace(v.pickup)) e.pickup = 'Use a city and state (Elk Grove Village, IL) or a 5-digit ZIP.';
-    if (!v.delivery.trim()) e.delivery = 'Enter the delivery city and state, or its ZIP code.';
-    else if (!isPlace(v.delivery)) e.delivery = 'Use a city and state (Atlanta, GA) or a 5-digit ZIP.';
+    if (!/^\d{5}$/.test(v.pickup.trim())) e.pickup = 'Enter a five-digit pickup ZIP.';
+    if (!/^\d{5}$/.test(v.delivery.trim())) e.delivery = 'Enter a five-digit delivery ZIP.';
     if (!v.date) e.date = 'Choose the pickup date.';
     else if (v.date < today()) e.date = 'Pick today or a later date.';
     if (!v.equipment) e.equipment = 'Choose a vehicle, or pick “Not sure, help me choose”.';
@@ -48,8 +37,8 @@ function validate(step, v) {
     const w = Number(v.weight);
     if (!v.weight.trim()) e.weight = 'Enter the total weight in pounds.';
     else if (!Number.isFinite(w) || w <= 0) e.weight = 'Enter the weight as a number of pounds, like 2800.';
-    else if (w > MAX_WEIGHT_LBS) e.weight = 'This load exceeds the public estimator’s weight limit.';
-    else if (w > PREVIEW_POLICY.equipment[v.equipment]?.maxLbs) e.weight = 'This load exceeds the selected vehicle’s preview capacity. Go back to choose larger equipment.';
+    else if (w > MAX_WEIGHT_LBS) e.weight = 'This load exceeds the demo’s weight limit.';
+    else if (w > EQUIPMENT.find(vehicle => vehicle.value === v.equipment)?.maxLbs) e.weight = 'This load exceeds the selected vehicle’s preview capacity. Go back to choose larger equipment.';
     for (const dimension of ['length', 'width', 'height']) {
       if (v[dimension] && (!Number.isFinite(Number(v[dimension])) || Number(v[dimension]) <= 0)) {
         e[dimension] = 'Enter a positive measurement in inches.';
@@ -62,10 +51,9 @@ function validate(step, v) {
 
 export default function QuoteCard() {
   const [values, setValues] = useState(EMPTY);
-  const [committed, setCommitted] = useState({ pickup: '', delivery: '' });
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
-  const routing = useQuoteRoute(committed.pickup, committed.delivery);
+  const routing = useQuoteRoute(values.pickup, values.delivery);
   const headingRef = useRef(null);
   const moved = useRef(false);
   const id = useId();
@@ -82,7 +70,6 @@ export default function QuoteCard() {
 
   const set = name => e => {
     const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    if (name === 'pickup' || name === 'delivery') setCommitted(old => ({ ...old, [name]: '' }));
     setValues(v => ({ ...v, [name]: val }));
     if (errors[name]) setErrors(er => ({ ...er, [name]: undefined }));
   };
@@ -91,8 +78,12 @@ export default function QuoteCard() {
 
   const next = e => {
     e.preventDefault();
-    if (step === 1) setCommitted({ pickup: confirmedText(values.pickup), delivery: confirmedText(values.delivery) });
     const found = validate(step, values);
+    if (step === 1) {
+      for (const stop of ['pickup', 'delivery']) {
+        if (routing[stop].error) found[stop] = routing[stop].error;
+      }
+    }
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -124,11 +115,6 @@ export default function QuoteCard() {
     'aria-describedby': errors[name] ? `${id}-${name}-err` : hint ? `${id}-${name}-hint` : undefined,
   });
 
-  const commitLocation = event => {
-    const { name, value } = event.target;
-    setCommitted(old => ({ ...old, [name]: confirmedText(value) }));
-  };
-
   return (
     <div className="sx-quote-stage" data-step={step}>
       <div className="sx-quote-photos" aria-hidden="true">
@@ -137,8 +123,8 @@ export default function QuoteCard() {
       <div className="sx-quote">
         {step < 3 && <div className="sx-quote-head">
           <h2 id={`${id}-title`} className="sx-quote-title">Smart Expedite Marketplace</h2>
-          <ol className="sx-steps" aria-label="Quote steps">
-            {['Route', 'Load', 'Estimate'].map((s, i) => (
+          <ol className="sx-steps" aria-label="Demo steps">
+            {['Route', 'Load', 'Support'].map((s, i) => (
               <li key={s} aria-current={step === i + 1 ? 'step' : undefined} className={step > i + 1 ? 'done' : undefined}>{s}</li>
             ))}
           </ol>
@@ -148,8 +134,8 @@ export default function QuoteCard() {
           <form autoComplete="off" noValidate onSubmit={next} className="sx-form">
             <h3 className="sx-sr" tabIndex={-1} ref={headingRef}>Step 1 of 3: route and timing</h3>
             <div className="sx-grid">
-              {field('pickup', 'Pickup city or ZIP', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" placeholder="City, ST or ZIP" {...aria('pickup')} onBlur={commitLocation} /></span>)}
-              {field('delivery', 'Delivery city or ZIP', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" placeholder="City, ST or ZIP" {...aria('delivery')} onBlur={commitLocation} /></span>)}
+              {field('pickup', 'Pickup ZIP code', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" inputMode="numeric" placeholder="5-digit ZIP" {...aria('pickup')} /></span>)}
+              {field('delivery', 'Delivery ZIP code', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" inputMode="numeric" placeholder="5-digit ZIP" {...aria('delivery')} /></span>)}
               {field('date', 'Pickup date', <span className="sx-input-icon sx-i-cal"><input type="date" min={today()} {...aria('date')} /></span>)}
               {field('equipment', 'Equipment', (
                 <span className="sx-select">
@@ -191,17 +177,16 @@ export default function QuoteCard() {
               <div className="sx-row">{[['liftgate', 'Liftgate required'], ['team', 'Team drivers'], ['twic', 'TWIC required']].map(([name, label]) =>
                 <label key={name}><input type="checkbox" checked={values[name]} onChange={set(name)} /> {label}</label>
               )}</div>
-              <p className="sx-hint">The public estimate uses road miles, equipment and weight. Confirm fit and any handling charges before booking.</p>
             </details>
             {field('notes', 'Handling notes (optional)', <textarea rows={2} maxLength={400} placeholder="Liftgate, inside delivery, fragile parts…" {...aria('notes')} />)}
             {overweight && (
               <div className="sx-callout" role="status">
-                Over {MAX_WEIGHT_LBS.toLocaleString('en-US')} lbs needs a planned shipment. <Link to="/about#contact-support">Contact the team</Link> and we will look at the load with you.
+                Over {MAX_WEIGHT_LBS.toLocaleString('en-US')} lbs needs a planned shipment. <a href={SUPPORT_URL}>Contact Support</a> and we will look at the load with you.
               </div>
             )}
             <div className="sx-row">
               <button type="button" className="sx-btn sx-btn-ghost" onClick={() => go(1)}>Back</button>
-              <button type="submit" className="sx-btn sx-btn-primary" disabled={overweight}>View estimate</button>
+              <button type="submit" className="sx-btn sx-btn-primary" disabled={overweight}>Continue to support</button>
             </div>
           </form>
         )}
@@ -210,11 +195,11 @@ export default function QuoteCard() {
 
         {step === 3 && (
           <div className="sx-quote-result">
-            <QuoteEstimate values={values} routing={routing} headingRef={headingRef} />
-            <div className="sx-row sx-result-actions">
-              <a className="sx-btn sx-btn-primary" href={SHIPPER_REGISTER_URL}>Create Shipper Account</a>
-              <a className="sx-btn sx-btn-ghost" href={SIGN_IN_URL}>Sign In</a>
+            <div className="sx-pricing-handoff">
+              <p tabIndex={-1} ref={headingRef}>Please contact our support team for pricing.</p>
+              <a className="sx-btn sx-btn-primary" href={SUPPORT_URL}>Contact Support</a>
             </div>
+            <button type="button" className="sx-text-link" onClick={() => go(1)}>Edit route</button>
           </div>
         )}
       </div>

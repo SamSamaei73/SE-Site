@@ -1,11 +1,10 @@
 /* A deeper tint of the brand emerald keeps white action labels readable. */
 :root {
   --button-green: #087e59;
-  --button-green-hover: #076d4e;
+  --button-green-hover: var(--emerald-dark);
   --button-green-pressed: #065c43;
-  --button-focus-ring: #07583f;
+  --button-focus-ring: var(--emerald-light);
 }
-[data-theme='night'] { --button-focus-ring: #a0f3ce; }
 
 :is(.btn-primary, .sx-btn-primary, .sx-hdr-link[aria-current='page'],
     .sx-hdr-menu-btn[aria-expanded='true'], .sx-cookie-actions button, .sx-map-action,

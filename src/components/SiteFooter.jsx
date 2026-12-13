@@ -20,8 +20,7 @@ const COLUMNS = [
     title: 'Platform',
     links: [
       ['For Shippers', '/shippers'],
-      ['Get a Quote', '/#quote'],
-      ['Rate Calculator', '/#quote'],
+      ['Check Route & Availability', '/#quote'],
       ['For Carriers', '/carriers'],
       ['Carrier Application', '/carriers#apply'],
       ['Carrier Agreement (in registration)', CARRIER_REGISTER_URL],

@@ -3,7 +3,6 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../components/ui";
 
-@custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

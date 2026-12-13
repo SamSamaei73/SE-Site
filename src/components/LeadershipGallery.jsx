@@ -5,14 +5,14 @@ import './leadership-gallery.css';
 const leaders = [
   {
     name: 'Kourosh Eshman', anchor: 'founder-kourosh',
-    role: 'Founder & CEO',
+    role: 'Founder & Executive Director',
     photo: '/assets/leadership/kourosh-eshman.webp',
     bio: 'Kourosh spent years hauling expedited freight as an independent carrier, where he saw how hidden markups and gaps in dispatch support affected both sides of a shipment. He founded Smart Expedite to connect shippers directly with vetted carriers and make pricing visible to both.',
     linkedin: 'https://www.linkedin.com/in/kourosh-eshman-522235b0/',
   },
   {
     name: 'Matt Ghiasi', anchor: 'founder-matt',
-    role: 'Co-Founder & Managing Partner, Revenue & Growth',
+    role: 'Executive Director',
     photo: '/assets/leadership/matt-ghiasi.webp',
     bio: 'Matt brings more than 30 years of business and operations experience, including managing drivers, fleets and daily routes. At Smart Expedite, he leads revenue and growth and builds relationships with shippers and carriers.',
     linkedin: 'https://www.linkedin.com/in/matt-ghiasi-bsce-msce-276b91a/',

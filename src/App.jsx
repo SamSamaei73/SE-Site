@@ -5,7 +5,6 @@ import SiteFooter from './components/SiteFooter.jsx';
 import CookieConsent from './consent/CookieConsent.jsx';
 import HomeHelper from './home/HomeHelper.jsx';
 import ExternalRedirect from './components/ExternalRedirect.jsx';
-import { ThemeContext, useSiteTheme } from './theme/useSiteTheme.js';
 import { pagePath, usePageTransition } from './hooks/usePageTransition.js';
 
 // The preload and the route share one import, including its Vite CSS dependency.
@@ -88,11 +87,10 @@ function SiteShell({ shown, onReady }) {
 }
 
 export default function App() {
-  const theme = useSiteTheme();
   const requested = useLocation();
   const destination = pages[pagePath(requested)];
   const { shown, onReady } = usePageTransition(destination);
-  return <ThemeContext.Provider value={theme}>
+  return <>
     {pagePath(requested) === '/shippers' && ['#rate-calculator', '#truck-rate-map'].includes(requested.hash) &&
       <Navigate replace to="/#quote" />}
     {!destination && <Redirects />}
@@ -104,5 +102,5 @@ export default function App() {
         <Route path="*" element={<></>} />
       </Route>
     </Routes>
-  </ThemeContext.Provider>;
+  </>;
 }

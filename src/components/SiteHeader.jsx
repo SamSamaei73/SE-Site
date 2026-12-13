@@ -7,8 +7,8 @@ import './site-header.css';
 
 // One floating glass header for every public page:
 //   van | Home Shippers Carriers | logo (exact centre) | Services About Web App Login | pallet
-// Below the desktop breakpoint the page links, Get a Quote and Web App Login move into
-// a menu panel. On the homepage "Get a Quote" is an in-page anchor; elsewhere /#quote.
+// Below the desktop breakpoint the page links, Check Route & Availability and Web App Login move into
+// a menu panel. On the homepage "Check Route & Availability" is an in-page anchor; elsewhere /#quote.
 const LEFT = [
   { to: '/', label: 'Home', end: true },
   { to: '/shippers', label: 'Shippers' },
@@ -53,8 +53,8 @@ export default function SiteHeader() {
   );
   const login = <LiquidMetalButton href={SIGN_IN_URL} label="Web App Login" onClick={close} />;
   const quote = onHome
-    ? <a className="sx-btn sx-btn-primary" href="#quote" onClick={close}>Get a Quote</a>
-    : <Link className="sx-btn sx-btn-primary" to="/#quote" onClick={close}>Get a Quote</Link>;
+    ? <a className="sx-btn sx-btn-primary" href="#quote" onClick={close}>Check Route & Availability</a>
+    : <Link className="sx-btn sx-btn-primary" to="/#quote" onClick={close}>Check Route & Availability</Link>;
 
   return (
     <header className="sx-header" ref={rootRef}>

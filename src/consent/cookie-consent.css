@@ -1,8 +1,8 @@
 .sx-cookie-panel {
-  --cookie-ink: #163724;
-  --cookie-muted: #395743;
-  --cookie-surface: #f9fcf8f7;
-  --cookie-accent: #175c37;
+  --cookie-ink: var(--ink-strong);
+  --cookie-muted: var(--text-muted);
+  --cookie-surface: color-mix(in srgb,var(--surface-1) 96%,transparent);
+  --cookie-accent: var(--emerald-light);
   box-sizing: border-box;
   position: fixed;
   z-index: 55;
@@ -13,7 +13,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 18px 22px;
-  border: 1px solid #89b198;
+  border: 1px solid var(--border);
   border-radius: 18px;
   color: var(--cookie-ink);
   background: linear-gradient(135deg, var(--cookie-surface), color-mix(in srgb, var(--cookie-surface) 95%, #a6d6b1));
@@ -21,11 +21,6 @@
   box-shadow: inset 0 1px 0 #ffffff42, 0 10px 36px -10px #173b2966;
   font: 400 15px/1.45 var(--font-body, 'DM Sans', system-ui, sans-serif);
   animation: sx-consent-enter .24s ease-out both;
-}
-[data-theme=night] .sx-cookie-panel {
-  --cookie-ink: #edf8ef; --cookie-muted: #c1d5c8; --cookie-surface: #132a20f7;
-  --cookie-accent: #a4e4ba;
-  border-color: #537b61;
 }
 .sx-cookie-panel h2 { margin: 0 24px 5px 0; color: var(--cookie-ink); font: 700 1.15rem/1.25 var(--font-display, system-ui, sans-serif); }
 .sx-cookie-panel p { margin: 0; color: var(--cookie-muted); font: inherit; }
@@ -42,8 +37,8 @@
 .sx-cookie-settings { padding: 0; appearance: none; border: 0; background: transparent; color: inherit;
   font-family: inherit; font-size: 13px; min-height: 32px; cursor: pointer; }
 .sx-cookie-settings:hover { text-decoration: underline; }
-.sx-footer-bottom .sx-cookie-settings { color: #b9ccbf; }
-.sx-cookie-panel :focus-visible, .sx-cookie-settings:focus-visible { outline: 3px solid #de8d33; outline-offset: 2px; }
+.sx-footer-bottom .sx-cookie-settings { color: var(--text-muted); }
+.sx-cookie-panel :focus-visible, .sx-cookie-settings:focus-visible { outline: 3px solid var(--emerald-light); outline-offset: 2px; }
 .sx-cookie-panel[data-phase=closing] { animation: sx-consent-exit .18s ease-in both; }
 @keyframes sx-consent-enter { from { transform: translateY(calc(100% + 20px)); opacity: 0; } }
 @keyframes sx-consent-exit { to { transform: translateY(calc(100% + 20px)); opacity: 0; } }

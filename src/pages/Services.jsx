@@ -11,11 +11,11 @@ const CORE_SPEED_SERVICES = [
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2",
     title: "Same-Day & Next-Day Expedite",
     subtitle: "Confirmed pickup within 2 hours",
-    description: "The moment you confirm, our platform identifies the nearest carrier with verified credentials and matching equipment. Dispatch happens instantly—not after hours of phone calls. Real-time GPS tracking begins the moment freight is loaded.",
+    description: "Confirm your shipment to match with a verified carrier. GPS tracking starts when the freight is loaded.",
     points: [
       "Instant matching to nearest FMCSA-verified carrier",
       "Confirmed pickup in 2 hours with driver details",
-      "Transparent 8% flat fee—carrier rate visible before you book",
+      "See the carrier rate before you book",
     ],
   },
   {
@@ -23,11 +23,10 @@ const CORE_SPEED_SERVICES = [
     icon: "M2 6h12v11H2z M14 10h4l4 4v3h-8 M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
     title: "Direct-to-Shipper STL Logistics",
     subtitle: "No middlemen, no hidden spreads",
-    description: "Small Truckload shipments move direct from your dock to the carrier—no broker layers inflating your costs. You see exactly what the carrier earns, and they see exactly what you pay.",
+    description: "Book a small truckload directly with the carrier. Both sides see the carrier’s rate and what the shipper pays.",
     points: [
       "Direct shipper-to-carrier model eliminates broker spreads",
       "Full rate transparency—you see the carrier's earnings",
-      "Flat 8% service fee vs. 30-40% traditional broker markup",
     ],
     topic: "Small truckload",
     prompt: "Lane and equipment",
@@ -38,7 +37,7 @@ const CORE_SPEED_SERVICES = [
     icon: "M3 20V9l6 3V8l6 3V4h5l1 16z M7 16h2 M13 16h2",
     title: "Industrial JIT & Critical Machinery",
     subtitle: "Production-critical response",
-    description: "Production stoppages cost thousands per minute. When a line goes down or critical machinery needs to move, our instant carrier matching locates verified equipment within your pickup radius immediately.",
+    description: "When a production line stops, we find nearby verified equipment to move urgent parts or machinery.",
     points: [
       "Priority dispatch with closest available verified capacity",
       "Coordinated delivery windows aligned with production schedules",
@@ -53,7 +52,7 @@ const CORE_SPEED_SERVICES = [
     icon: "m3 15 7-3V5a2 2 0 0 1 4 0v7l7 3v2l-7-2v4l2 1v1l-4-1-4 1v-1l2-1v-4l-7 2z",
     title: "AOG & Critical Medical Parts",
     subtitle: "Aircraft-on-ground & healthcare priority",
-    description: "Grounded aircraft cost upwards of $150,000 per hour. Medical equipment delays impact patient care. Our AOG and medical-critical service triggers immediate carrier matching.",
+    description: "We immediately match a carrier for parts needed by a grounded aircraft or a healthcare facility.",
     points: [
       "Immediate dispatch—carrier matched and rolling within minutes",
       "Two-factor verification codes at pickup and delivery",
@@ -68,7 +67,7 @@ const CORE_SPEED_SERVICES = [
     icon: "m13 2-10 12h8l-1 8 11-13h-8z",
     title: "Emergency & Recovery Freight",
     subtitle: "24/7 crisis response",
-    description: "Supply chain disruptions don't follow business hours. Our 24/7 operations team dispatches carriers around the clock with the same instant matching, 2-hour pickup guarantee, and transparent pricing as daytime shipments. No surge markups. No emergency premiums.",
+    description: "During a disruption, we dispatch around the clock with the same 2-hour pickup guarantee and pricing as daytime shipments.",
     points: [
       "24/7/365 dispatch with full operational staffing",
       "Multi-shipment coordination for recovery scenarios",
@@ -112,7 +111,7 @@ export default function Services() {
             <div className="scroll-animate" data-delay="300">
               <div className="btn-group justify-center">
                 <Link to="/#quote" className="btn btn-primary">
-                  Get a Quote
+                  Check Route & Availability
                 </Link>{' '}
                 <Link to="/about#contact-support" className="btn btn-secondary">
                   Contact Operations
@@ -260,7 +259,7 @@ export default function Services() {
             ['route', 'Facility transfers', <>Provide facility hours and handoff requirements for coordinated transfers between plants or warehouses.{' '}<InquiryButton topic="Facility transfers" prompt="Facilities, hours and handoff requirements">Discuss facility transfers</InquiryButton></>],
           ]} />
           <div className="btn-group">
-            <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
+            <Link to="/#quote" className="btn btn-primary">Check Route & Availability</Link>
             <Link className="sx-text-link" to="/shippers#rate-factors">See what affects your freight rate</Link>
           </div>
         </div>
@@ -268,7 +267,7 @@ export default function Services() {
       <section className="section sx-scan"><div className="container">
         <h2>Ready to Ship?</h2>
         <div className="btn-group">
-          <Link to="/#quote" className="btn btn-primary">Get a Quote</Link>
+          <Link to="/#quote" className="btn btn-primary">Check Route & Availability</Link>
           <Link to="/about#contact-support" className="btn btn-secondary">Contact Operations</Link>
           <Link to="/about#broker-authority" className="sx-text-link">Verify our broker authority</Link>
         </div>
