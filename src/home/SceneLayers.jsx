@@ -356,7 +356,8 @@ function computeLayout(root) {
   route.joinY = apron.y + van * .18;
   route.handoffLength = lengthAtY(route, route.joinY);
   route.yardTop = plate.y;
-  route.photoLength = plate.w * 165 / 1536;
+  // Apparent length of the departing van cutout (12% larger than the 2026-12-13 fit).
+  route.photoLength = plate.w * 185 / 1536;
   // Retain the approved scroll interval for the departure while registering it to this bay.
   route.clockStart = onPlate(0, 478).y - Math.max(6, Math.min(16, width * .0105));
   route.clockJoin = oldApron.y + van * .18;

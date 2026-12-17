@@ -32,7 +32,7 @@ Generation prompt
 
 ## Warehouse departure
 
-The homepage uses the original warehouse composition with only the departing bay cleared. Its three `dock-departure-*.webp` plates combine `dock-original.png` with the matching `dock-vacated-day.webp` patch at (596, 211). The separate `public/assets/home/scene/van-departure-front.webp` shows the branded van facing the road. Its centre is registered at (700, 363) on the 1536 × 864 plate.
+The homepage uses the original warehouse composition with only the departing bay cleared. Its three `dock-departure-*.webp` plates combine `dock-original.png` with the matching `dock-vacated-day.webp` patch at (596, 211). `node scripts/open-departure-bay.mjs` builds them and also raises that bay's shutter, which the patch had left half down with an arched edge. The separate `public/assets/home/scene/van-departure-front.webp` shows the branded van facing the road. Its centre is registered at (700, 363) on the 1536 × 864 plate.
 
 Built-in ImageGen departure cutout prompt
 

@@ -66,7 +66,7 @@
 }
 .sx-yard-parked { transform-origin: 52% 58.46153846%; }
 .sx-parked-cutout {
-  position: absolute; left: 52%; top: 58.46153846%; height: 58.08%; width: auto; max-width: none;
+  position: absolute; left: 52%; top: 58.46153846%; height: 65.05%; width: auto; max-width: none;
   transform: translate(-50%, -50%); filter: drop-shadow(2px 3px 2px #16171366);
 }
 .sx-yard-origin, .sx-yard-join { position: absolute; width: 0; height: 0; }

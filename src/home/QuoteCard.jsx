@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useQuoteRoute } from './quoteRouting.js';
+import { useQuoteRoute, zipFromInput } from './quoteRouting.js';
 import QuoteRoutePreview from './QuoteRoutePreview.jsx';
 import { SUPPORT_URL } from './links.js';
 
@@ -27,8 +27,8 @@ function today() {
 function validate(step, v) {
   const e = {};
   if (step === 1) {
-    if (!/^\d{5}$/.test(v.pickup.trim())) e.pickup = 'Enter a five-digit pickup ZIP.';
-    if (!/^\d{5}$/.test(v.delivery.trim())) e.delivery = 'Enter a five-digit delivery ZIP.';
+    if (!zipFromInput(v.pickup)) e.pickup = 'Enter a five-digit pickup ZIP.';
+    if (!zipFromInput(v.delivery)) e.delivery = 'Enter a five-digit delivery ZIP.';
     if (!v.date) e.date = 'Choose the pickup date.';
     else if (v.date < today()) e.date = 'Pick today or a later date.';
     if (!v.equipment) e.equipment = 'Choose a vehicle, or pick “Not sure, help me choose”.';

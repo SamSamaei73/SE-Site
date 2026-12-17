@@ -5,7 +5,8 @@ import { PICKUP_RADIUS_MILES, simulatedUnits } from './pickupAvailability.js';
 import { SUPPORT_URL } from './links.js';
 import './quote-route.css';
 
-const MAINLAND = [[25, -125], [49, -67]];
+// Empty map: centred on Chicago (41.88, -87.63), wide enough to show the Midwest.
+const DEFAULT_VIEW = [[37.4, -95.6], [46.4, -79.6]];
 
 function RouteMap({ pickup, delivery, route }) {
   const container = useRef(null);
@@ -64,7 +65,7 @@ function RouteMap({ pickup, delivery, route }) {
       L.marker(place.coords, { icon, interactive: false, keyboard: false, title: type + ' · ' + place.label }).addTo(layers);
     }
 
-    const target = bounds.isValid() ? bounds : L.latLngBounds(MAINLAND);
+    const target = bounds.isValid() ? bounds : L.latLngBounds(DEFAULT_VIEW);
     const options = bounds.isValid()
       ? { maxZoom: 10, paddingTopLeft: [41, 82], paddingBottomRight: [41, 45] }
       : { padding: [12, 8] };
