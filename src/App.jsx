@@ -48,7 +48,13 @@ class PageErrorBoundary extends Component {
 
 // Runs only after the actual route (or its error message) is in the DOM.
 function Ready({ location, onReady }) {
-  useLayoutEffect(() => { onReady(location); }, [location, onReady]);
+  useLayoutEffect(() => {
+    onReady(location);
+    // Publishes which page React has mounted or hydrated, for code that decorates
+    // the page from outside React (the seasonal layer). Prerendered HTML is in the
+    // DOM before this, and changing it then breaks hydration.
+    document.documentElement.dataset.sxPage = pagePath(location);
+  }, [location, onReady]);
   return null;
 }
 
