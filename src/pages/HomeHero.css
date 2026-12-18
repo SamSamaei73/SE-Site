@@ -55,13 +55,14 @@
   }
 }
 
-/* Registered to the 200 × 260 crop at (596, 211) in the original 1536 × 864 plate. */
+/* Registered to the 200 × 260 box at (587, 205) on the 1536 × 864 plate: the van sits
+   9 px left and 6 px up of the original crop, so its rear is inside the open bay. */
 .sx-departure-foreground, .sx-road-van-layer { position: absolute; inset: 0; pointer-events: none; }
 .sx-departure-foreground { z-index: 2; overflow: clip; }
 .sx-yard-van-layer { aspect-ratio: 1536 / 864; }
 .sx-road-van-layer { z-index: 3; }
 .sx-yard-parked {
-  position: absolute; left: 38.80208333%; top: 24.42129630%;
+  position: absolute; left: 38.21614583%; top: 23.72685185%;
   width: 13.02083333%; height: 30.09259259%;
 }
 .sx-yard-parked { transform-origin: 52% 58.46153846%; }
@@ -70,5 +71,7 @@
   transform: translate(-50%, -50%); filter: drop-shadow(2px 3px 2px #16171366);
 }
 .sx-yard-origin, .sx-yard-join { position: absolute; width: 0; height: 0; }
-.sx-yard-origin { left: 45.57291667%; top: 42.01388889%; }
+.sx-yard-origin { left: 44.98697917%; top: 41.31944444%; }
+/* The open bay's left seal post, in front of the van (scripts/departure-bay-frame.mjs). */
+.sx-yard-frame { position: absolute; left: 38.80208333%; top: 30.32407407%; width: 2.34375%; height: 17.36111111%; max-width: none; pointer-events: none; }
 .sx-yard-join { left: 48.17708333%; top: 51.38888889%; }

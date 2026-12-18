@@ -35,11 +35,12 @@
 .sx-site .sx-hero-services .hero-overlay {
   background: linear-gradient(95deg, rgb(6 27 18 / .67), rgb(6 27 18 / .7) 55%, rgb(6 27 18 / .48));
 }
-.sx-hero-shippers { background-image: image-set(url('/assets/home/scene/dock-960.webp') 1x, url('/assets/home/scene/dock-1536.webp') 2x); }
+/* scripts/build-shipper-hero.mjs: both vans parked facing out of open bays, cartons in front. */
+.sx-hero-shippers { background-image: image-set(url('/assets/pages/shipper-dock-960.webp') 1x, url('/assets/pages/shipper-dock-1536.webp') 2x); }
 .sx-hero-carriers { background-image: image-set(url('/assets/pages/carriers-960.webp') 1x, url('/assets/pages/carriers-1536.webp') 2x); }
 .sx-hero-services { background-image: image-set(url('/assets/pages/services-960.webp') 1x, url('/assets/pages/services-1536.webp') 2x); }
 @media (min-width: 1100px) {
-  .sx-hero-shippers { background-image: url('/assets/home/scene/dock-1536.webp'); }
+  .sx-hero-shippers { background-image: url('/assets/pages/shipper-dock-1536.webp'); }
   .sx-hero-carriers { background-image: url('/assets/pages/carriers-1536.webp'); }
   .sx-hero-services { background-image: url('/assets/pages/services-1536.webp'); }
 }

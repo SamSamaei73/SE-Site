@@ -29,6 +29,10 @@ export const ROUTES = {
     title: 'About Smart Expedite | Direct Shipper-to-Carrier Marketplace',
     description: 'Learn about Smart Expedite - built by a carrier, for shippers and carriers. Transparent expedited freight with no hidden broker spreads.',
   },
+  '/book-a-demo': {
+    title: 'Book a Demo | Smart Expedite',
+    description: 'See Smart Expedite in action: a personalised 15-minute demo of creating shipments, live carrier bidding, tracking and transparent pricing.',
+  },
   '/terms': {
     title: 'Terms of Service | Smart Expedite',
     description: 'Smart Expedite Terms of Service and Mobile Application Terms governing use of the freight platform for shippers and carriers.',

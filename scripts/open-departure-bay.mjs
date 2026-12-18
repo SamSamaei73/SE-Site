@@ -7,6 +7,7 @@
 //   node scripts/open-departure-bay.mjs   (-> public/assets/home/scene/dock-departure-{1536,960,640}.webp)
 import path from 'node:path';
 import sharp from 'sharp';
+import { parkedVan } from './parked-van.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const scene = path.join(root, 'public/assets/home/scene');
@@ -56,7 +57,29 @@ spans.forEach(({ x, start, end }) => {
 });
 console.log(`departure bay x ${X0}-${X1}: ${changed} shutter pixels replaced (rows ${top}-${Math.max(...spans.map(s => s.end))})`);
 
-const plate = sharp(out, { raw: info });
+// Bay 4 (the neighbouring dock): the photo's van there faces the building, nose
+// into a half-lowered shutter, which read as a van driven into a closed door. The
+// vacated, opened bay 3 above replaces it, copied at bay 4's position and scale, and
+// the same branded van cutout the homepage drives out is parked there facing out:
+// rear inside the open bay, front on the apron, its rear behind bay 4's left post.
+const raised = await sharp(out, { raw: info }).png().toBuffer();
+const S = 0.93;                                  // bay 4 frame 132 px wide vs bay 3's 142
+const map = (x, y) => [787 + (x - 609) * S, 217 + (y - 232) * S]; // bay 3 frame corner -> bay 4's
+const SRC = { left: 590, top: 224, width: 189, height: 237 };
+const [px, py] = map(SRC.left, SRC.top).map(Math.round);
+const pw = Math.round(SRC.width * S), ph = Math.round(SRC.height * S);
+const F = 7; // feathered edge, px
+const feather = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}"><rect x="${F}" y="${F}" width="${pw - 2 * F}" height="${ph - 2 * F}" fill="#fff"/></svg>`);
+const bay = await sharp(raised).extract(SRC).resize(pw, ph).ensureAlpha()
+  .composite([{ input: await sharp(feather).blur(F / 2).png().toBuffer(), blend: 'dest-in' }]).png().toBuffer();
+
+const opened = await sharp(raised).composite([{ input: bay, left: px, top: py }]).png().toBuffer();
+const full = await sharp(opened).composite(await parkedVan(opened, map, S)).png().toBuffer();
+// Lossless plate for the Shipper page (scripts/build-shipper-hero.mjs).
+await sharp(full).toFile(path.join(root, 'assets-src/scenery/dock-departure.png'));
+console.log(`bay 4: open bay at ${px},${py} with the van parked facing out`);
+
+const plate = sharp(full);
 for (const w of [1536, 960, 640]) {
   await plate.clone().resize(w).webp({ quality: 86 }).toFile(path.join(scene, `dock-departure-${w}.webp`));
   console.log(`wrote public/assets/home/scene/dock-departure-${w}.webp`);

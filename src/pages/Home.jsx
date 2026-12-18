@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useRef } from 'react';
 import { usePageBehaviors } from '../hooks/usePageBehaviors.js';
 import { useRouteMeta } from '../seo/useRouteMeta.js';
@@ -15,7 +16,6 @@ import { WEB_APP_URL } from '../home/links.js';
 
 // The departing van has its side-door logo in the cutout.
 const STATIONARY_DECALS = [
-  { x: 58.3, y: 40.5, w: 3.6 },
   { x: 79.8, y: 46.4, w: 5, t: 'rotate(12deg) skewX(-10deg)' },
   { x: 85.8, y: 48.6, w: 3.3 },
 ];
@@ -43,7 +43,7 @@ export default function Home() {
               <p className="sx-hero-sub">Request offers from cargo van and straight truck carriers for your time-critical freight.</p>
               <div className="sx-row sx-row-center sx-hero-actions">
                 <a className="sx-btn sx-btn-primary" href={WEB_APP_URL}>Open Web App</a>
-                <a className="sx-btn sx-btn-outline" href="#quote">Check Route & Availability</a>
+                <Link className="sx-btn sx-btn-outline" to="/book-a-demo">Book a Demo</Link>
               </div>
             </div>
             <div className="sx-dock" aria-hidden="true">
@@ -58,6 +58,7 @@ export default function Home() {
                 <div className="sx-yard-parked">
                   <img className="sx-parked-cutout" src="/assets/home/scene/van-departure-front.webp" fetchPriority="high" alt="" />
                 </div>
+                <img className="sx-yard-frame" src="/assets/home/scene/dock-departure-frame.webp" width="36" height="150" alt="" />
               </div>
             </div>
           </section>

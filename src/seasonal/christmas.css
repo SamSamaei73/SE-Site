@@ -1,0 +1,63 @@
+/* Temporary Christmas layer (src/seasonal/season.js). Everything here is scoped to
+   html.sx-xmas and only overlays existing artwork; overlays are built by
+   scripts/build-christmas-assets.mjs and carry 8 transparent rows above the art. */
+.sx-xmas-snow { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
+
+/* Logo: settled snow on the letters, and a Santa hat worn across the S and E. */
+/* Placed from the logo image's own box (it is centred in a taller link on small screens). */
+.sx-xmas .sx-hdr-logo { position: relative; --xl-w: 82px; --xl-h: calc(var(--xl-w) * 173 / 300); }
+.sx-xmas .sx-hdr-logo::before, .sx-xmas .sx-hdr-logo::after { content: ''; position: absolute; pointer-events: none; }
+.sx-xmas .sx-hdr-logo::before {
+  left: 0; top: calc(50% + var(--xl-h) / 2 - var(--xl-h) * 181 / 173); width: var(--xl-w); aspect-ratio: 300 / 181;
+  background: url('/assets/seasonal/christmas/logo-snow.webp') 0 0 / 100% 100% no-repeat;
+}
+.sx-xmas .sx-hdr-logo::after {
+  /* The fur trim rests across both letters' top edges; the tip flops to the right. */
+  left: calc(var(--xl-w) * .14); top: calc(50% - var(--xl-h) * 1.08); width: calc(var(--xl-w) * .84); aspect-ratio: 220 / 112; z-index: 1;
+  background: url('/assets/seasonal/christmas/santa-hat.svg') 0 0 / 100% 100% no-repeat;
+  transform: rotate(-4deg); transform-origin: 50% 80%;
+}
+@media (max-width: 1079px) { .sx-xmas .sx-hdr-logo { --xl-w: 74px; } }
+@media (max-width: 600px) { .sx-xmas .sx-hdr-logo { --xl-w: 66px; } }
+
+/* Header van and pallet: snow on their roofs and top cartons, matched to each cutout. */
+.sx-xmas .sx-hdr::before, .sx-xmas .sx-hdr::after {
+  content: ''; position: absolute; z-index: 0; pointer-events: none; background: 0 0 / 100% 100% no-repeat;
+}
+.sx-xmas .sx-hdr::before { left: -18px; bottom: -10px; width: 124px; aspect-ratio: 360 / 201; background-image: url('/assets/seasonal/christmas/van-snow.webp'); }
+.sx-xmas .sx-hdr::after { right: -12px; bottom: -10px; width: 74px; aspect-ratio: 240 / 234; background-image: url('/assets/seasonal/christmas/pallet-snow.webp'); }
+@media (max-width: 1079px) {
+  .sx-xmas .sx-hdr::before { width: 104px; left: -14px; bottom: -9px; }
+  .sx-xmas .sx-hdr::after { width: 58px; right: -10px; bottom: -8px; }
+}
+@media (max-width: 600px) {
+  .sx-xmas .sx-hdr::before { width: 84px; left: -10px; bottom: -8px; }
+  .sx-xmas .sx-hdr::after { width: 48px; right: -8px; bottom: -7px; }
+}
+
+/* Homepage warehouse: snow on dock headers, lamps and the parked vans (under the
+   departing van), with the plate's own sky fade; and on the departing van's roof. */
+.sx-xmas .sx-yard-van-layer::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url('/assets/seasonal/christmas/dock-departure-snow.webp') 0 0 / 100% 100% no-repeat;
+  mask-image: linear-gradient(to bottom, transparent 4%, rgb(0 0 0 / .3) 19%, black 35%);
+}
+.sx-xmas .sx-yard-parked::after {
+  content: ''; position: absolute; left: 52%; top: 58.46153846%; height: calc(65.05% * 310 / 302); aspect-ratio: 263 / 310;
+  transform: translate(-50%, calc(-50% - 50% * 8 / 310)); pointer-events: none;
+  background: url('/assets/seasonal/christmas/van-departure-front-snow.webp') 0 0 / 100% 100% no-repeat;
+}
+
+/* Shipper page: the same snow over its warehouse plate. */
+.sx-xmas .sx-hero-shippers {
+  background-image: url('/assets/seasonal/christmas/shipper-dock-snow.webp'), image-set(url('/assets/pages/shipper-dock-960.webp') 1x, url('/assets/pages/shipper-dock-1536.webp') 2x);
+}
+@media (min-width: 1100px) {
+  .sx-xmas .sx-hero-shippers { background-image: url('/assets/seasonal/christmas/shipper-dock-snow.webp'), url('/assets/pages/shipper-dock-1536.webp'); }
+}
+
+/* Homepage cards: accumulated snow along their top edges (drawn per card by
+   ChristmasLayer.jsx). It sits above the card's top border only. */
+.sx-xmas .sx-xmas-drift { position: absolute; z-index: 3; height: 40px; pointer-events: none; overflow: visible; }
+.sx-xmas .sx-xmas-drift svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sx-xmas-snow.is-back { z-index: -1; }

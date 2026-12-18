@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useQuoteRoute, zipFromInput } from './quoteRouting.js';
+import { formatRouteMiles, useQuoteRoute } from './quoteRouting.js';
 import QuoteRoutePreview from './QuoteRoutePreview.jsx';
-import { SUPPORT_URL } from './links.js';
+import LocationField from './LocationField.jsx';
+import RateLock from './RateLock.jsx';
+import { REQUIREMENTS, buildDraft, registerUrl, signInUrl, supportEmailUrl } from './shipmentDraft.js';
 
 // Equipment as the site already lists it (Home equipment slider, Services).
 export const EQUIPMENT = [
@@ -13,10 +15,11 @@ export const EQUIPMENT = [
   { value: 'straight-20-26', maxLbs: 12000, image: 'truck-large', label: 'Straight truck, 20–26 ft' },
   { value: 'help', label: 'Not sure, help me choose' },
 ];
-const MAX_WEIGHT_LBS = 10000;
+const MAX_WEIGHT_LBS = 12000;
+const MIN_CALC_MS = 1300;
 const EMPTY = {
-  pickup: '', delivery: '', date: '', equipment: '', weight: '', pieces: '', notes: '',
-  window: '', urgency: '', commodity: '', length: '', width: '', height: '', liftgate: false, team: false, twic: false,
+  pickup: '', delivery: '', date: '', time: '', equipment: '', weight: '', pieces: '', notes: '',
+  length: '', width: '', height: '', requirements: [],
 };
 
 function today() {
@@ -24,79 +27,133 @@ function today() {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 }
-function validate(step, v) {
-  const e = {};
-  if (step === 1) {
-    if (!zipFromInput(v.pickup)) e.pickup = 'Enter a five-digit pickup ZIP.';
-    if (!zipFromInput(v.delivery)) e.delivery = 'Enter a five-digit delivery ZIP.';
-    if (!v.date) e.date = 'Choose the pickup date.';
-    else if (v.date < today()) e.date = 'Pick today or a later date.';
-    if (!v.equipment) e.equipment = 'Choose a vehicle, or pick “Not sure, help me choose”.';
+
+function stopErrors(e, v, routing) {
+  for (const stop of ['pickup', 'delivery']) {
+    if (!v[stop].trim()) e[stop] = 'Enter a ' + stop + ' ZIP, city or address.';
+    else if (routing[stop].pending) e[stop] = routing[stop].pending;
+    else if (routing[stop].error) e[stop] = routing[stop].error;
   }
-  if (step === 2) {
-    const w = Number(v.weight);
-    if (!v.weight.trim()) e.weight = 'Enter the total weight in pounds.';
-    else if (!Number.isFinite(w) || w <= 0) e.weight = 'Enter the weight as a number of pounds, like 2800.';
-    else if (w > MAX_WEIGHT_LBS) e.weight = 'This load exceeds the demo’s weight limit.';
-    else if (w > EQUIPMENT.find(vehicle => vehicle.value === v.equipment)?.maxLbs) e.weight = 'This load exceeds the selected vehicle’s preview capacity. Go back to choose larger equipment.';
-    for (const dimension of ['length', 'width', 'height']) {
-      if (v[dimension] && (!Number.isFinite(Number(v[dimension])) || Number(v[dimension]) <= 0)) {
-        e[dimension] = 'Enter a positive measurement in inches.';
-      }
-    }
-    if (v.pieces && !(Number(v.pieces) > 0 && Number.isInteger(Number(v.pieces)))) e.pieces = 'Enter a whole number of pieces, or leave it empty.';
+  if (!v.equipment) e.equipment = 'Choose a vehicle, or pick “Not sure, help me choose”.';
+  return e;
+}
+
+function truckErrors(v, routing) {
+  const e = stopErrors({}, v, routing);
+  if (!v.date) e.date = 'Choose the pickup date.';
+  else if (v.date < today()) e.date = 'Pick today or a later date.';
+  const w = Number(v.weight);
+  const vehicle = EQUIPMENT.find(item => item.value === v.equipment);
+  if (!v.weight.trim()) e.weight = 'Enter the total weight in pounds.';
+  else if (!Number.isFinite(w) || w <= 0) e.weight = 'Enter the weight as a number of pounds, like 2800.';
+  else if (w > MAX_WEIGHT_LBS) e.weight = 'Over ' + MAX_WEIGHT_LBS.toLocaleString('en-US') + ' lbs needs a planned shipment. Contact Support.';
+  else if (vehicle?.maxLbs && w > vehicle.maxLbs) e.weight = 'Above this vehicle’s ' + vehicle.maxLbs.toLocaleString('en-US') + ' lb capacity. Choose a larger vehicle.';
+  for (const dimension of ['length', 'width', 'height']) {
+    if (v[dimension] && !(Number(v[dimension]) > 0)) e[dimension] = 'Enter inches.';
   }
+  if (v.pieces && !(Number(v.pieces) > 0 && Number.isInteger(Number(v.pieces)))) e.pieces = 'Enter a whole number.';
   return e;
 }
 
 export default function QuoteCard() {
   const [values, setValues] = useState(EMPTY);
-  const [step, setStep] = useState(1);
+  const [places, setPlaces] = useState({ pickup: null, delivery: null });
   const [errors, setErrors] = useState({});
-  const routing = useQuoteRoute(values.pickup, values.delivery);
-  const headingRef = useRef(null);
-  const moved = useRef(false);
+  const [armed, setArmed] = useState(false);
+  const [mode, setMode] = useState('calc'); // calc | result | truck | sent
+  const [startedAt, setStartedAt] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const routing = useQuoteRoute(values.pickup, places.pickup, values.delivery, places.delivery, armed);
+  const resultRef = useRef(null);
   const id = useId();
 
   useEffect(() => {
-    // Retire only the draft key written by the previous version of this widget.
+    // Retire only the draft key written by an earlier version of this widget.
     try { sessionStorage.removeItem('se.quote.v1'); } catch { /* storage may be disabled */ }
   }, []);
 
-  // Focus follows the visitor's own step change only, never a page load.
+  // The estimate card appears after the route is drawn, never before it exists.
+  const routeReady = Boolean(routing.route.value);
   useEffect(() => {
-    if (moved.current) headingRef.current?.focus();
-  }, [step]);
+    if (!routeReady || revealed) return;
+    const timer = setTimeout(() => setRevealed(true), Math.max(0, startedAt + MIN_CALC_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [routeReady, revealed, startedAt]);
+
+  function clearRoute() {
+    setArmed(false);
+    setRevealed(false);
+    setMode(m => (m === 'result' ? 'calc' : m === 'sent' ? 'truck' : m));
+  }
 
   const set = name => e => {
     const val = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setValues(v => ({ ...v, [name]: val }));
     if (errors[name]) setErrors(er => ({ ...er, [name]: undefined }));
+    if (mode === 'sent') setMode('truck');
+  };
+  const setStopText = stop => text => {
+    setValues(v => ({ ...v, [stop]: text }));
+    if (errors[stop]) setErrors(er => ({ ...er, [stop]: undefined }));
+    clearRoute();
+  };
+  const setStopPlace = stop => place => { setPlaces(p => ({ ...p, [stop]: place })); clearRoute(); };
+  const toggleRequirement = code => () => {
+    setValues(v => ({
+      ...v, requirements: v.requirements.includes(code) ? v.requirements.filter(c => c !== code) : [...v.requirements, code],
+    }));
+    if (mode === 'sent') setMode('truck');
   };
 
-  const go = n => { moved.current = true; setErrors({}); setStep(n); };
+  function swap() {
+    setValues(v => ({ ...v, pickup: v.delivery, delivery: v.pickup }));
+    setPlaces(p => ({ pickup: p.delivery, delivery: p.pickup }));
+    setErrors(er => ({ ...er, pickup: undefined, delivery: undefined }));
+    clearRoute();
+  }
 
-  const next = e => {
-    e.preventDefault();
-    const found = validate(step, values);
-    if (step === 1) {
-      for (const stop of ['pickup', 'delivery']) {
-        if (routing[stop].error) found[stop] = routing[stop].error;
-      }
-    }
-    setErrors(found);
+  function focusFirst(found) {
     const first = Object.keys(found)[0];
-    if (first) {
-      const input = document.getElementById(`${id}-${first}`);
-      const details = input?.closest('details');
-      if (details) details.open = true;
-      input?.focus();
-      return;
-    }
-    go(step + 1);
-  };
+    document.getElementById(`${id}-${first}`)?.focus();
+  }
 
-  const overweight = Number(values.weight) > MAX_WEIGHT_LBS;
+  function calculate(event) {
+    event.preventDefault();
+    const found = stopErrors({}, values, routing);
+    setErrors(found);
+    if (Object.keys(found).length) { focusFirst(found); return; }
+    if (!armed || !routeReady) { setStartedAt(Date.now()); setRevealed(false); }
+    setArmed(true);
+    setMode('result');
+    requestAnimationFrame(() => resultRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  function openTruck() {
+    setMode('truck');
+    setErrors({});
+    requestAnimationFrame(() => {
+      resultRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      document.getElementById(`${id}-time`)?.focus({ preventScroll: true });
+    });
+  }
+
+  function submitTruck(event) {
+    event.preventDefault();
+    const found = truckErrors(values, routing);
+    setErrors(found);
+    if (Object.keys(found).length) { focusFirst(found); return; }
+    setArmed(true);
+    setMode('sent');
+  }
+
+  const vehicle = EQUIPMENT.find(item => item.value === values.equipment);
+  const pickupName = routing.pickup.value?.label || values.pickup;
+  const deliveryName = routing.delivery.value?.label || values.delivery;
+  const miles = routing.route.value ? formatRouteMiles(routing.route.value.miles) : '';
+  const lane = [pickupName + ' → ' + deliveryName, miles, vehicle?.value !== 'help' ? vehicle?.label : 'Vehicle to be confirmed']
+    .filter(Boolean).join(' · ');
+  const draft = buildDraft(values, routing);
+  const phase = mode === 'result' && !revealed ? 'calculating' : mode;
 
   const field = (name, label, input, hint) => (
     <div className={`sx-field${errors[name] ? ' has-error' : ''}`}>
@@ -107,37 +164,43 @@ export default function QuoteCard() {
     </div>
   );
   const aria = (name, hint) => ({
-    id: `${id}-${name}`,
-    name,
-    value: values[name],
-    onChange: set(name),
+    id: `${id}-${name}`, name, value: values[name], onChange: set(name),
     'aria-invalid': errors[name] ? 'true' : undefined,
     'aria-describedby': errors[name] ? `${id}-${name}-err` : hint ? `${id}-${name}-hint` : undefined,
   });
+  const stopField = (stop, label) => {
+    const state = routing[stop];
+    const status = state.loading ? <span className="sx-loc-spin" /> : state.point ? <span className="sx-loc-ok">✓</span> : null;
+    return <div className="sx-calc-stop">
+      <LocationField id={`${id}-${stop}`} label={label} kind={stop} text={values[stop]} place={places[stop]}
+        onText={setStopText(stop)} onPlace={setStopPlace(stop)} error={errors[stop]} status={status}
+        describedBy={errors[stop] ? `${id}-${stop}-err` : undefined} />
+      {errors[stop] && <p className="sx-error sx-loc-error" id={`${id}-${stop}-err`}>{errors[stop]}</p>}
+    </div>;
+  };
+  const dims = [values.length, values.width, values.height];
 
   return (
-    <div className="sx-quote-stage" data-step={step}>
-      <div className="sx-quote-photos" aria-hidden="true">
-        {[1, 2, 3].map(n => <span key={n} data-visible={step === n} />)}
-      </div>
+    <div className="sx-quote-stage" data-mode={mode}>
       <div className="sx-quote">
-        {step < 3 && <div className="sx-quote-head">
-          <h2 id={`${id}-title`} className="sx-quote-title">Smart Expedite Marketplace</h2>
-          <ol className="sx-steps" aria-label="Demo steps">
-            {['Route', 'Load', 'Support'].map((s, i) => (
-              <li key={s} aria-current={step === i + 1 ? 'step' : undefined} className={step > i + 1 ? 'done' : undefined}>{s}</li>
-            ))}
-          </ol>
-        </div>}
+        <div className="sx-quote-head">
+          <p className="sx-quote-eyebrow"><span aria-hidden="true" />Smart Expedite Marketplace</p>
+          <h2 id={`${id}-title`} className="sx-quote-title">Live Calculator</h2>
+          <p className="sx-quote-sub">Road miles and an Average Rate for van and straight-truck freight across the US.</p>
+        </div>
 
-        {step === 1 && (
-          <form autoComplete="off" noValidate onSubmit={next} className="sx-form">
-            <h3 className="sx-sr" tabIndex={-1} ref={headingRef}>Step 1 of 3: route and timing</h3>
-            <div className="sx-grid">
-              {field('pickup', 'Pickup ZIP code', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" inputMode="numeric" placeholder="5-digit ZIP" {...aria('pickup')} /></span>)}
-              {field('delivery', 'Delivery ZIP code', <span className="sx-input-icon sx-i-pin"><input type="text" autoComplete="off" inputMode="numeric" placeholder="5-digit ZIP" {...aria('delivery')} /></span>)}
+        <div className="sx-calc">
+          <form autoComplete="off" noValidate onSubmit={calculate} className="sx-form sx-calc-form" aria-labelledby={`${id}-title`}>
+            <div className="sx-calc-stops">
+              {stopField('pickup', 'Pickup')}
+              <button type="button" className="sx-swap" onClick={swap} aria-label="Swap pickup and delivery" title="Swap pickup and delivery">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M7 4v15M3.5 15.5 7 19l3.5-3.5M17 20V5M13.5 8.5 17 5l3.5 3.5" /></svg>
+              </button>
+              {stopField('delivery', 'Delivery')}
+            </div>
+            <div className="sx-grid sx-calc-row">
               {field('date', 'Pickup date', <span className="sx-input-icon sx-i-cal"><input type="date" min={today()} {...aria('date')} /></span>)}
-              {field('equipment', 'Equipment', (
+              {field('equipment', 'Vehicle', (
                 <span className="sx-select">
                   <select {...aria('equipment')}>
                     <option value="" disabled>Choose a vehicle</option>
@@ -146,62 +209,70 @@ export default function QuoteCard() {
                 </span>
               ))}
             </div>
-            <details className="sx-quote-options"><summary>Pickup timing (optional)</summary>
-              <div className="sx-grid">
-                {field('urgency', 'Urgency', <select {...aria('urgency')}>
-                  <option value="">Choose urgency</option><option>Same-day pickup</option><option>Next-day pickup</option><option>Scheduled (2+ days)</option>
-                </select>)}
-                {field('window', 'Pickup window', <select {...aria('window')}>
-                  <option value="">Choose a window</option><option>Morning (6am–12pm)</option><option>Afternoon (12pm–6pm)</option><option>Evening (6pm–10pm)</option><option>Flexible</option>
-                </select>)}
-              </div>
-            </details>
-            <button type="submit" className="sx-btn sx-btn-primary sx-btn-block">Continue to load details</button>
-          </form>
-        )}
-
-        {step === 2 && (
-          <form autoComplete="off" noValidate onSubmit={next} className="sx-form">
-            <h3 className="sx-step-title" tabIndex={-1} ref={headingRef}>What are you shipping?</h3>
-            <div className="sx-grid">
-              {field('weight', 'Total weight (lbs)', <input type="text" inputMode="numeric" placeholder="2800" {...aria('weight', true)} />, `Up to ${MAX_WEIGHT_LBS.toLocaleString('en-US')} lbs for van and straight-truck freight.`)}
-              {field('pieces', 'Pieces or pallets (optional)', <input type="text" inputMode="numeric" placeholder="3" {...aria('pieces')} />)}
+            <div className={'sx-calc-vehicle' + (vehicle?.image ? ' has-vehicle' : '')} aria-hidden="true">
+              {EQUIPMENT.filter(o => o.image).map(o => <img key={o.value} className={o.value === values.equipment ? 'is-selected' : ''}
+                src={'/assets/home/equipment/quote/' + o.image + '.webp'} loading="lazy" alt="" />)}
             </div>
-            <details className="sx-quote-options"><summary>Dimensions and special requirements (optional)</summary>
-              <div className="sx-grid">
-                {field('commodity', 'Commodity', <input maxLength={100} {...aria('commodity')} />)}
-                {['length', 'width', 'height'].map(name => <div key={name}>
-                  {field(name, name[0].toUpperCase() + name.slice(1) + ' (in)', <input type="number" min="0" step="any" {...aria(name)} />)}
-                </div>)}
-              </div>
-              <div className="sx-row">{[['liftgate', 'Liftgate required'], ['team', 'Team drivers'], ['twic', 'TWIC required']].map(([name, label]) =>
-                <label key={name}><input type="checkbox" checked={values[name]} onChange={set(name)} /> {label}</label>
-              )}</div>
-            </details>
-            {field('notes', 'Handling notes (optional)', <textarea rows={2} maxLength={400} placeholder="Liftgate, inside delivery, fragile parts…" {...aria('notes')} />)}
-            {overweight && (
-              <div className="sx-callout" role="status">
-                Over {MAX_WEIGHT_LBS.toLocaleString('en-US')} lbs needs a planned shipment. <a href={SUPPORT_URL}>Contact Support</a> and we will look at the load with you.
-              </div>
-            )}
-            <div className="sx-row">
-              <button type="button" className="sx-btn sx-btn-ghost" onClick={() => go(1)}>Back</button>
-              <button type="submit" className="sx-btn sx-btn-primary" disabled={overweight}>Continue to support</button>
+            <div className="sx-calc-actions">
+              <button type="submit" className="sx-btn sx-btn-primary sx-btn-3d">Calculate</button>
+              <button type="button" className="sx-btn sx-btn-outline" onClick={openTruck} aria-expanded={mode === 'truck' || mode === 'sent'}>Find a truck</button>
             </div>
           </form>
-        )}
 
-        <QuoteRoutePreview routing={routing} equipment={values.equipment} options={EQUIPMENT} />
+          <QuoteRoutePreview routing={routing} phase={phase} />
+        </div>
 
-        {step === 3 && (
-          <div className="sx-quote-result">
-            <div className="sx-pricing-handoff">
-              <p tabIndex={-1} ref={headingRef}>Please contact our support team for pricing.</p>
-              <a className="sx-btn sx-btn-primary" href={SUPPORT_URL}>Contact Support</a>
-            </div>
-            <button type="button" className="sx-text-link" onClick={() => go(1)}>Edit route</button>
-          </div>
-        )}
+        <div ref={resultRef} className="sx-calc-result">
+          {mode === 'result' && !routing.route.error && !routing.pickup.error && !routing.delivery.error && <RateLock ready={revealed} lane={lane} showUrl={registerUrl(draft)} signInUrl={signInUrl(draft)} onFindTruck={openTruck} />}
+
+          {(mode === 'truck' || mode === 'sent') && (
+            <form autoComplete="off" noValidate onSubmit={submitTruck} className="sx-form sx-truck" aria-labelledby={`${id}-truck`}>
+              <div className="sx-truck-head">
+                <h3 id={`${id}-truck`} className="sx-step-title">Find a truck</h3>
+                <p className="sx-hint">Uses the route, date and vehicle above. Carriers send offers once the load is posted in the app.</p>
+              </div>
+              <div className="sx-grid sx-truck-grid">
+                {field('time', 'Pickup time (optional)', <input type="time" {...aria('time')} />)}
+                {field('weight', 'Total weight (lbs)', <input type="text" inputMode="numeric" placeholder="2800" {...aria('weight')} />)}
+                {field('pieces', 'Pieces or pallets (optional)', <input type="text" inputMode="numeric" placeholder="3" {...aria('pieces')} />)}
+                <fieldset className={'sx-dims' + (errors.length || errors.width || errors.height ? ' has-error' : '')}>
+                  <legend>Dimensions, inches (optional)</legend>
+                  <div>{['length', 'width', 'height'].map(name => <input key={name} type="text" inputMode="decimal"
+                    placeholder={name[0].toUpperCase()} aria-label={name[0].toUpperCase() + name.slice(1) + ' in inches'} {...aria(name)} />)}</div>
+                  {(errors.length || errors.width || errors.height) && <p className="sx-error">Enter dimensions as positive inches.</p>}
+                </fieldset>
+              </div>
+              <fieldset className="sx-reqs">
+                <legend>Special requirements</legend>
+                {REQUIREMENTS.map(([code, label]) => <label key={code} className="sx-chip-check">
+                  <input type="checkbox" checked={values.requirements.includes(code)} onChange={toggleRequirement(code)} /><span>{label}</span>
+                </label>)}
+              </fieldset>
+              {field('notes', 'Handling notes (optional)', <textarea rows={2} maxLength={400} placeholder="Inside delivery, fragile parts, appointment…" {...aria('notes')} />)}
+
+              {mode === 'truck' && <div className="sx-row">
+                <button type="submit" className="sx-btn sx-btn-primary sx-btn-3d">Continue</button>
+                <button type="button" className="sx-btn sx-btn-ghost" onClick={() => setMode(revealed ? 'result' : 'calc')}>Back</button>
+              </div>}
+
+              {mode === 'sent' && <div className="sx-truck-next" role="status">
+                <p><strong>Your request is ready to post.</strong> No truck is assigned yet. Post it from your account to receive carrier offers.</p>
+                <div className="sx-row">
+                  <a className="sx-btn sx-btn-primary sx-btn-3d" href={registerUrl(draft)}>Create account</a>
+                  <a className="sx-btn sx-btn-outline" href={signInUrl(draft)}>Sign in to post</a>
+                </div>
+                <p className="sx-hint">Prefer email? <a href={supportEmailUrl([
+                  'Pickup: ' + pickupName, 'Delivery: ' + deliveryName, miles && 'Road distance: ' + miles,
+                  'Vehicle: ' + (vehicle?.label || ''), 'Pickup date: ' + values.date + (values.time ? ' ' + values.time : ''),
+                  'Weight: ' + values.weight + ' lbs', values.pieces && 'Pieces: ' + values.pieces,
+                  dims.some(Boolean) && 'Dimensions (in): ' + dims.map(x => x || '?').join(' × '),
+                  values.requirements.length > 0 && 'Requirements: ' + values.requirements.map(c => REQUIREMENTS.find(r => r[0] === c)[1]).join(', '),
+                  values.notes && 'Notes: ' + values.notes,
+                ].filter(Boolean))}>Email this request to Support</a></p>
+              </div>}
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

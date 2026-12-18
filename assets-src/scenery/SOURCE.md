@@ -32,7 +32,13 @@ Generation prompt
 
 ## Warehouse departure
 
-The homepage uses the original warehouse composition with only the departing bay cleared. Its three `dock-departure-*.webp` plates combine `dock-original.png` with the matching `dock-vacated-day.webp` patch at (596, 211). `node scripts/open-departure-bay.mjs` builds them and also raises that bay's shutter, which the patch had left half down with an arched edge. The separate `public/assets/home/scene/van-departure-front.webp` shows the branded van facing the road. Its centre is registered at (700, 363) on the 1536 × 864 plate.
+The homepage uses the original warehouse composition with only the departing bay cleared. Its three `dock-departure-*.webp` plates combine `dock-original.png` with the matching `dock-vacated-day.webp` patch at (596, 211). `node scripts/open-departure-bay.mjs` builds them and also raises that bay's shutter, which the patch had left half down with an arched edge. The separate `public/assets/home/scene/van-departure-front.webp` shows the branded van facing the road. Its centre is registered at (691, 357) on the 1536 × 864 plate, 9 px left and 6 px up of the original crop, so the van's rear sits inside the open bay. `node scripts/departure-bay-frame.mjs` cuts that bay's left seal post from the plate into `dock-departure-frame.webp`, which is layered over the van so its rear passes behind the door frame.
+
+The neighbouring bay 4 originally held a van facing the building, its nose under a half-lowered shutter. The same script now copies the opened bay 3 over it at bay 4's scale (0.93) and parks the same front-facing van cutout there, rear behind bay 4's left post (`scripts/parked-van.mjs`). It also writes the lossless `assets-src/scenery/dock-departure.png`.
+
+## Shipper page
+
+`node scripts/build-shipper-hero.mjs` writes `public/assets/pages/shipper-dock-{960,1536}.webp` from `dock-departure.png` (run `open-departure-bay.mjs` first). It parks the branded van facing out of bay 3 as well, so both vans have their rears inside open bays and their fronts on the apron, and it stages the existing carton cutout (`packages.webp`) on the apron in front of them.
 
 Built-in ImageGen departure cutout prompt
 

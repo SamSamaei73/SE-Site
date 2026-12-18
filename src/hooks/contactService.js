@@ -10,17 +10,27 @@ export async function getContactChallenge(signal) {
   return data;
 }
 
-export async function sendContactMessage(form, topic) {
-  const fields = new FormData(form);
-  if (topic) fields.set('message', topic + '\n' + fields.get('message'));
-  const keys = ['role', 'firstName', 'lastName', 'company', 'email', 'phone', 'message', 'website', 'captchaAnswer', 'captchaToken'];
+const KEYS = ['role', 'firstName', 'lastName', 'company', 'email', 'phone', 'message', 'website', 'captchaAnswer', 'captchaToken'];
+
+async function post(values) {
   const response = await fetch(base + '/api/contact', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(keys.map(key => [key, fields.get(key) || '']))),
+    body: JSON.stringify(Object.fromEntries(KEYS.map(key => [key, values[key] || '']))),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.success !== true) {
     throw new Error(typeof data?.error === 'string' ? data.error : 'Submission could not be confirmed. Please try again.');
   }
+}
+
+export async function sendContactMessage(form, topic) {
+  const fields = new FormData(form);
+  if (topic) fields.set('message', topic + '\n' + fields.get('message'));
+  await post(Object.fromEntries(KEYS.map(key => [key, fields.get(key) || ''])));
+}
+
+// Book a Demo uses the same worker and team inbox; demo details travel in the message.
+export function sendDemoRequest(values) {
+  return post(values);
 }

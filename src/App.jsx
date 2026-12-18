@@ -5,6 +5,7 @@ import SiteFooter from './components/SiteFooter.jsx';
 import CookieConsent from './consent/CookieConsent.jsx';
 import HomeHelper from './home/HomeHelper.jsx';
 import ExternalRedirect from './components/ExternalRedirect.jsx';
+import SeasonLayer from './seasonal/SeasonLayer.jsx';
 import { pagePath, usePageTransition } from './hooks/usePageTransition.js';
 
 // The preload and the route share one import, including its Vite CSS dependency.
@@ -25,6 +26,7 @@ const pages = {
   '/carriers': page(() => import('./pages/Carriers.jsx')),
   '/services': page(() => import('./pages/Services.jsx')),
   '/about': page(() => import('./pages/About.jsx')),
+  '/book-a-demo': page(() => import('./pages/BookDemo.jsx')),
   '/terms': page(() => import('./pages/Terms.jsx')),
   '/privacy': page(() => import('./pages/Privacy.jsx')),
   '/messaging': page(() => import('./pages/Messaging.jsx')),
@@ -83,6 +85,7 @@ function SiteShell({ shown, onReady }) {
       </div>
     </div>
     <div className="sx"><HomeHelper /><CookieConsent /></div>
+    <SeasonLayer />
   </>;
 }
 

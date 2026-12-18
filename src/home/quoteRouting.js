@@ -6,8 +6,8 @@ const ZIP_FALLBACK = 'https://nominatim.openstreetmap.org/search';
 const ZIP_NOT_FOUND = "We couldn't locate this ZIP Code. Please check the number or contact support.";
 const ZIP_NO_LOCATION = 'This ZIP Code has no map location, such as a PO box ZIP. Please contact support.';
 const ZIP_UNAVAILABLE = 'ZIP Code lookup is temporarily unavailable.';
-const NO_ROAD = 'No nearby driving point could be verified for this ZIP.';
-const NO_ROUTE = 'No supported driving route was found between these ZIPs.';
+const NO_ROAD = 'No nearby driving point could be verified for this location.';
+const NO_ROUTE = 'No supported driving route was found between these locations.';
 
 // Confirmed answers (no match, no route) are final; outages and network errors can be retried.
 function failure(message, retryable = false) {
@@ -92,7 +92,7 @@ async function nearestRoad(coordinates, signal) {
 // /nearest can return a one-way, ramp or service fragment that cannot be left or
 // reached in the needed direction, so OSRM answered NoRoute.
 async function drive(key, signal) {
-  const [, coordinates] = key.split('|');
+  const coordinates = key.slice(key.lastIndexOf('|') + 1);
   const url = ROUTER + '/route/v1/driving/' + coordinates + '?overview=full&geometries=geojson&steps=false';
   const data = await readJson(url, signal, NO_ROUTE, 'The driving route service is temporarily unavailable.');
   const route = data.routes?.[0];
@@ -138,20 +138,59 @@ export function zipFromInput(input) {
   return match ? match[1] : '';
 }
 
-function useStop(input, resolveZip) {
-  const text = input.trim();
-  // Still typing: up to five digits, or a ZIP+4 in progress.
-  const partial = /^\d{0,5}$|^\d{5}[-\s]?\d{0,4}$/.test(text);
-  const formatError = text && !partial ? 'Enter a five-digit US ZIP Code.' : '';
-  const lookup = useRequest(/^\d{5}/.test(text) && partial ? text.slice(0, 5) : '', resolveZip);
-  const road = useRequest(lookup.value?.point.join(',') || '', nearestRoad);
-  const pin = useMemo(() => road.value && lookup.value && ({
-    label: lookup.value.label, coords: [road.value[1], road.value[0]],
-  }), [road.value, lookup.value]);
+const CITY_NOT_FOUND = "We couldn't locate this city. Choose another suggestion or enter a ZIP Code.";
+
+// A city picked from the instant list: one structured lookup on selection,
+// as the Nominatim usage policy allows (no per-keystroke queries).
+async function lookupCity(name, state, signal) {
+  const url = ZIP_FALLBACK + '?format=jsonv2&addressdetails=1&limit=5&countrycodes=us&accept-language=en-US'
+    + '&city=' + encodeURIComponent(name) + '&state=' + encodeURIComponent(state);
+  const results = await readJson(url, signal, CITY_NOT_FOUND, 'Location lookup is temporarily unavailable.');
+  const match = Array.isArray(results) && results.find(r => r.address?.country_code === 'us'
+    && (r.address['ISO3166-2-lvl4'] || '') === 'US-' + state);
+  const point = match && toPoint(match.lon, match.lat);
+  if (!validPoint(point)) throw failure(CITY_NOT_FOUND);
+  const zip = /^\d{5}/.test(match.address.postcode || '') ? match.address.postcode.slice(0, 5) : '';
+  return { label: name + ', ' + state, point, city: name, state, zip };
+}
+
+async function resolveStop(key, signal) {
+  if (key.startsWith('zip:')) {
+    const found = await lookupZip(key.slice(4), signal);
+    const [city, state] = found.label.split(', ');
+    return { ...found, id: key, city, state };
+  }
+  const [name, state] = key.slice(5).split('|');
+  return { ...await lookupCity(name, state, signal), id: key };
+}
+
+// A stop is a chosen suggestion (`place`) or a typed ZIP Code.
+function stopKey(text, place) {
+  if (place?.point) return '';
+  if (place?.kind === 'city') return place.id;
+  const zip = zipFromInput(text);
+  return zip ? 'zip:' + zip : '';
+}
+
+function useStop(text, place, resolve) {
+  const trimmed = text.trim();
+  const key = stopKey(trimmed, place);
+  const lookup = useRequest(key, resolve);
+  const chosen = useMemo(() => place?.point ? { ...place, point: place.point } : null, [place]);
+  const value = chosen || lookup.value;
+  const road = useRequest(value?.point.join(',') || '', nearestRoad);
+  const pin = useMemo(() => road.value && value && ({
+    label: value.label, coords: [road.value[1], road.value[0]],
+  }), [road.value, value]);
+  // Free text that is neither a chosen suggestion nor a ZIP Code.
+  const unchosen = trimmed && !place && !key && !/^\d{1,5}([-\s]?\d{0,4})?$/.test(trimmed);
+  const partialZip = /^\d{1,4}$/.test(trimmed) || /^\d{5}[-\s]?\d{1,3}$/.test(trimmed);
+  const error = lookup.error || road.error;
   return {
-    ...lookup, pin, point: road.value, loading: lookup.loading || road.loading,
-    error: formatError || lookup.error || road.error,
-    retry: formatError ? undefined : lookup.error ? lookup.retry : road.retry,
+    value, pin, point: road.value, error,
+    pending: unchosen ? 'Choose a location from the suggestions.' : partialZip ? 'Enter a five-digit US ZIP Code.' : '',
+    loading: Boolean(key && lookup.loading) || Boolean(value && road.loading),
+    retry: lookup.error ? lookup.retry : road.retry,
   };
 }
 
@@ -159,20 +198,21 @@ export function formatRouteMiles(miles) {
   return miles.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' miles';
 }
 
-export function useQuoteRoute(pickupQuery, deliveryQuery) {
+// Stops resolve as soon as they are chosen; the road route waits for Calculate (`armed`).
+export function useQuoteRoute(pickupText, pickupPlace, deliveryText, deliveryPlace, armed) {
   const [cache] = useState(() => new Map());
-  const resolveZip = useCallback(async (zip, signal) => {
-    if (!cache.has(zip)) cache.set(zip, await lookupZip(zip, signal));
-    return cache.get(zip);
+  const resolve = useCallback(async (key, signal) => {
+    if (!cache.has(key)) cache.set(key, await resolveStop(key, signal));
+    return cache.get(key);
   }, [cache]);
-  const pickup = useStop(pickupQuery, resolveZip);
-  const delivery = useStop(deliveryQuery, resolveZip);
-  const key = pickup.point && delivery.point
-    ? pickup.value.zip + '/' + delivery.value.zip + '|' + pickup.value.point.join(',') + ';' + delivery.value.point.join(',') : '';
+  const pickup = useStop(pickupText, pickupPlace, resolve);
+  const delivery = useStop(deliveryText, deliveryPlace, resolve);
+  const key = armed && pickup.point && delivery.point
+    ? pickup.value.id + '/' + delivery.value.id + '|' + pickup.value.point.join(',') + ';' + delivery.value.point.join(',') : '';
   const route = useRequest(key, drive);
   // Pins sit where the drawn route starts and ends once there is one.
   const stops = route.value?.stops;
   const pickupPin = useMemo(() => stops && pickup.pin ? { ...pickup.pin, coords: [stops[0][1], stops[0][0]] } : pickup.pin, [stops, pickup.pin]);
   const deliveryPin = useMemo(() => stops && delivery.pin ? { ...delivery.pin, coords: [stops[1][1], stops[1][0]] } : delivery.pin, [stops, delivery.pin]);
-  return { pickup: { ...pickup, pin: pickupPin }, delivery: { ...delivery, pin: deliveryPin }, route };
+  return { pickup: { ...pickup, pin: pickupPin }, delivery: { ...delivery, pin: deliveryPin }, route: { ...route, armed: Boolean(key) } };
 }
