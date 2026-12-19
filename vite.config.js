@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // `vite preview` mirrors the static host (see public/_redirects): a prerendered
-// route's own dist/<route>/index.html first, then the SPA shell dist/app.html.
+// route's own dist/<route>.html first, then the SPA shell dist/app.html.
 function redirectContact(server) {
   server.middlewares.use((req, res, next) => {
     const url = new URL(req.url, 'http://localhost');
@@ -26,7 +26,7 @@ function previewLikeHost() {
         const url = new URL(req.url, 'http://x');
         if (path.extname(url.pathname) || url.pathname === '/website-api/reviews' || url.pathname.startsWith('/contact-api')) return next();
         const clean = url.pathname.replace(/\/+$/, '') || '/';
-        const routeFile = clean === '/' ? 'index.html' : path.join(clean.slice(1), 'index.html');
+        const routeFile = clean === '/' ? 'index.html' : clean.slice(1) + '.html';
         const target = fs.existsSync(path.join(dist, routeFile)) ? `/${routeFile}` : '/app.html';
         req.url = target + url.search;
         next();
