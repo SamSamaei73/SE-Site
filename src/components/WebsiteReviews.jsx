@@ -72,9 +72,9 @@ export default function WebsiteReviews() {
     <div className="container"><div className="card-glass sx-reviews-card">
       <div className="sx-reviews-head"><div><h2 id="website-reviews-heading">Reviews</h2>
         {feed?.count > 0 && <p><strong>{Number(feed.average).toFixed(1)} out of 5</strong> · {feed.count} published {feed.count === 1 ? 'review' : 'reviews'}</p>}
-      </div><button type="button" className="btn btn-primary" ref={trigger} aria-expanded={open} aria-controls="website-review-form"
-        aria-disabled={busy} onClick={() => { if (busy) return; setOpen(!open); setNotice(''); setError(''); }}>Leave a Review</button></div>
-      {readError ? <p>Reviews could not be loaded. <button type="button" className="sx-text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button></p>
+      </div>{!readError && <button type="button" className="btn btn-primary" ref={trigger} aria-expanded={open} aria-controls="website-review-form"
+        aria-disabled={busy} onClick={() => { if (busy) return; setOpen(!open); setNotice(''); setError(''); }}>Leave a Review</button>}</div>
+      {readError ? <p>Reviews are temporarily unavailable. To share your experience, email <a href="mailto:support@smartexpedite.com">support@smartexpedite.com</a>. <button type="button" className="sx-text-link" onClick={() => setAttempt(attempt + 1)}>Retry</button></p>
         : !feed ? <p aria-live="polite">Loading reviews…</p> : feed.count === 0 ? <p>No published star ratings yet.</p> : <>
           <ul className="sx-reviews-list">{feed.reviews.map((review, index) =>
             <li key={index}><strong>{review.role === 'shipper' ? 'Shipper' : 'Carrier'}</strong> · <ReviewStars rating={review.stars} />
@@ -84,7 +84,7 @@ export default function WebsiteReviews() {
             {feed.next && <button type="button" onClick={() => setPage(feed.next)}>Next reviews</button>}
           </nav>}</>}
       <p role="status" className="sx-review-notice">{notice}</p>
-      <form id="website-review-form" hidden={!open} onSubmit={submit}>
+      <form id="website-review-form" hidden={!open || readError} onSubmit={submit}>
         <fieldset disabled={busy} className="sx-review-fields"><legend>Share your experience</legend>
           <label>Your role<select name="role" required defaultValue=""><option value="" disabled>Choose your role</option><option value="shipper">Shipper</option><option value="carrier">Carrier</option></select></label>
           <fieldset className="sx-review-rating"><legend>Your rating</legend>

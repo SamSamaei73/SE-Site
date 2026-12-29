@@ -21,7 +21,8 @@ function page(importPage) {
 
 const pages = {
   '/': page(() => import('./pages/Home.jsx')),
-  '/truck-rate-map.html': page(() => import('./pages/TruckRateMap.jsx')),
+  // Cloudflare Pages 308s /truck-rate-map.html to this clean URL.
+  '/truck-rate-map': page(() => import('./pages/TruckRateMap.jsx')),
   '/shippers': page(() => import('./pages/Shippers.jsx')),
   '/carriers': page(() => import('./pages/Carriers.jsx')),
   '/services': page(() => import('./pages/Services.jsx')),
