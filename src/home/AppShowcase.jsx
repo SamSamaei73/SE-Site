@@ -28,7 +28,7 @@ export default function AppShowcase() {
         <p className="sx-lede sx-center">Use your existing Smart Expedite account on iPhone or Android.</p>
         <div className="sx-apps-grid">
           <figure className="sx-phone">
-            <img src="/assets/home/app-shipper.webp" alt="Smart Expedite app for shippers: home screen with Create Shipment, Track Shipment and an active load awaiting delivery review" width={shipper.width} height={shipper.height} loading="lazy" decoding="async" />
+            <img src="/assets/home/app-shipper.webp" alt="Smart Expedite app for shippers: home screen with Create Shipment, Track Shipment and an active load requested from Austin, TX to Albuquerque, NM" width={shipper.width} height={shipper.height} loading="lazy" decoding="async" />
             <figcaption><strong>For shippers</strong> Create and track shipments</figcaption>
           </figure>
           <figure className="sx-phone">

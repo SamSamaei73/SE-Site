@@ -60,8 +60,9 @@ async function logo() {
 // never eats into the frame or screen. The 2-3px anti-aliased band between
 // backdrop and rim becomes partial alpha, colour un-mixed from the backdrop.
 // The UI is not touched; the result is trimmed to the phone's silhouette.
-async function cutoutPhone(src, outBase) {
-  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function cutoutPhone(src, outBase, crop) {
+  const raw = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = crop ? completeBezel(raw, crop) : raw;
   const { width: W, height: H } = info;
   const at = (x, y) => (y * W + x) * 4;
   const bg = [data[0], data[1], data[2]];
@@ -112,15 +113,37 @@ async function cutoutPhone(src, outBase) {
   return { width: box.width, height: box.height, trimmed: `${W}x${H} -> ${box.width}x${box.height}` };
 }
 
+// A capture cropped a few pixels too tight loses the outer rim at the top and
+// right. The bezel is symmetrical, so those pixels are restored by mirroring the
+// intact left and bottom rims; the screen itself is never touched.
+//   px: pixels missing on each side; sideRow: a row on the straight left side
+//   clear of the buttons; straight: rows whose left edge may carry a button.
+function completeBezel({ data, info }, { px, sideRow, straight }) {
+  const { width: w, height: h } = info, W = w + px, H = h + px;
+  const out = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < h; y++) {
+    data.copy(out, (y + px) * W * 4, y * w * 4, (y + 1) * w * 4);
+    const from = y >= straight[0] && y <= straight[1] ? sideRow : y;
+    for (let i = 0; i < px; i++) {
+      const s = (from * w + px - 1 - i) * 4;
+      data.copy(out, ((y + px) * W + w + i) * 4, s, s + 4);
+    }
+  }
+  for (let y = 0; y < px; y++) out.copy(out, y * W * 4, (H - 1 - y) * W * 4, (H - y) * W * 4);
+  return { data: out, info: { ...info, width: W, height: H } };
+}
+
 async function phones() {
   const sources = {
-    'app-shipper': process.env.SHIPPER_SHOT || path.join(process.env.HOME, 'Desktop/Screenshot 2026-12-07 at 02.22.12.png'),
+    'app-shipper': process.env.SHIPPER_SHOT || path.join(process.env.HOME, 'Desktop/Screenshot 2026-12-29 at 11.54.51.png'),
     'app-carrier': process.env.CARRIER_SHOT || path.join(process.env.HOME, 'Desktop/Screenshot 2026-12-07 at 21.42.25.png'),
   };
+  // The default shipper capture is cropped tight; an override is used as it is.
+  const crops = process.env.SHIPPER_SHOT ? {} : { 'app-shipper': { px: 4, sideRow: 330, straight: [90, 560] } };
   const dims = {};
   for (const [name, src] of Object.entries(sources)) {
     if (!fs.existsSync(src)) throw new Error(`Missing app screenshot ${src}`);
-    const r = await cutoutPhone(src, path.join(out, name));
+    const r = await cutoutPhone(src, path.join(out, name), crops[name]);
     dims[name] = { width: r.width, height: r.height };
     console.log(`${name}  cutout ${r.trimmed}`);
   }
