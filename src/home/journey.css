@@ -68,7 +68,7 @@
 .sx-ai-note strong { color: var(--forest); margin-right: .35em; }
 .sx-home .sx-handover {
   position: relative; z-index: auto; margin: clamp(55px, 7vw, 98px) 8% 0 auto;
-  width: min(66%, 880px); padding-bottom: clamp(60px, 7vh, 100px);
+  width: min(66%, 722px); padding-bottom: clamp(60px, 7vh, 100px); /* 722px = native photo width */
 }
 .sx-handover-frame { position: relative; }
 .sx-handover img {
