@@ -76,7 +76,7 @@ export default function Home() {
 
           <figure className="sx-handover">
             <div className="sx-handover-frame">
-              <img src="/assets/home/scene/warehouse-delivery.jpg"
+              <img src="/assets/home/scene/warehouse-delivery.jpg?v=2"
                 width="722" height="493" loading="lazy" decoding="async"
                 alt="A worker in a yellow safety vest stands beside palletized cartons at the open rear of a Smart Expedite truck at a warehouse dock." />
               <span data-route="end" aria-hidden="true" />

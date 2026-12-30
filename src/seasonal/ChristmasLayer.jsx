@@ -196,12 +196,15 @@ export default function ChristmasLayer() {
     document.documentElement.classList.add('sx-xmas');
     return () => document.documentElement.classList.remove('sx-xmas');
   }, []);
-  // Wait for the homepage's lazy content before looking for its cards.
+  // Wait for the homepage's lazy content before looking for its cards. The cards
+  // are already in the prerendered HTML, so finding them is not enough: App's
+  // Ready marks <html data-sx-page> once React has hydrated or mounted the page.
+  // Adding the drifts before that fails hydration (React error #418).
   useEffect(() => {
     if (path !== '/') { setHome(null); return; }
     let timer;
     const find = () => {
-      const root = document.querySelector('.sx-home');
+      const root = document.documentElement.dataset.sxPage === '/' && document.querySelector('.sx-home');
       if (root && document.querySelector(DRIFT_CARDS)) setHome(root); else timer = setTimeout(find, 150);
     };
     find();

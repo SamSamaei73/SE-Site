@@ -3,6 +3,7 @@ import { formatRouteMiles, useQuoteRoute } from './quoteRouting.js';
 import QuoteRoutePreview from './QuoteRoutePreview.jsx';
 import LocationField from './LocationField.jsx';
 import RateLock from './RateLock.jsx';
+import { readEarlyInput } from '../hooks/readEarlyInput.js';
 import { REQUIREMENTS, buildDraft, registerUrl, signInUrl, supportEmailUrl } from './shipmentDraft.js';
 
 // Equipment as the site already lists it (Home equipment slider, Services).
@@ -66,6 +67,10 @@ export default function QuoteCard() {
   const routing = useQuoteRoute(values.pickup, places.pickup, values.delivery, places.delivery, armed);
   const resultRef = useRef(null);
   const id = useId();
+
+  useEffect(() => {
+    setValues(v => ({ ...v, ...readEarlyInput(id, ['pickup', 'delivery', 'date', 'equipment']) }));
+  }, [id]);
 
   useEffect(() => {
     // Retire only the draft key written by an earlier version of this widget.

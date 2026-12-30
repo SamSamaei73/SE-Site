@@ -21,5 +21,8 @@
 /account.html    https://www.smartexpedite.app/  301
 /account         https://www.smartexpedite.app/  301
 
-# Single-page app: every other route is handled by React Router
-/*  /app.html  200
+# Single-page app fallback: no catch-all rule here. On Cloudflare Pages,
+# _redirects run BEFORE static files, so "/* /app.html 200" would hijack every
+# prerendered page and asset (and Pages 308s /app.html -> /app, looping back
+# into the rule). With no top-level 404.html, Pages already serves /index.html
+# for unknown paths; React Router then sends them to "/".

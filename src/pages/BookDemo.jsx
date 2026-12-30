@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
 import { useRouteMeta } from '../seo/useRouteMeta.js';
 import { getContactChallenge, sendDemoRequest } from '../hooks/contactService.js';
+import { readEarlyInput } from '../hooks/readEarlyInput.js';
 import '../styles/BookDemo.css';
 
 const BENEFITS = [
@@ -100,7 +101,10 @@ export default function BookDemo() {
   const pending = useRef(false);
   const doneRef = useRef(null);
 
-  useEffect(() => { setValues(v => ({ ...v, zone: defaultZone() })); }, []);
+  useEffect(() => {
+    const early = readEarlyInput(id, ['name', 'email', 'phone', 'company', 'title', 'mc', 'date', 'time', 'message', 'privacy']);
+    setValues(v => ({ ...v, ...early, zone: defaultZone() }));
+  }, [id]);
   useEffect(() => {
     const controller = new AbortController();
     setChallenge(null);
