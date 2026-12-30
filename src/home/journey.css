@@ -73,7 +73,7 @@
 .sx-handover-frame { position: relative; }
 .sx-handover img {
   position: relative; z-index: 4;
-  width: 100%; height: clamp(230px, 47vh, 460px); object-fit: cover; object-position: center 64%;
+  width: 100%; height: auto;
   display: block; border-radius: 16px; box-shadow: 0 12px 32px -16px #102d2680;
 }
 .sx-handover [data-route=end] { position: absolute; left: -8%; bottom: 12%; }
@@ -125,7 +125,6 @@
   .sx-home .sx-breakdown { margin-top: 0; }
   .sx-home .sx-ops-list, .sx-home .sx-custody-steps { padding: 0; }
   .sx-home .sx-handover { width: calc(100% - 78px); margin-right: 14px; padding-bottom: max(70px, 7vh); }
-  .sx-handover img { height: clamp(200px, 48vw, 320px); }
   .sx-handover [data-route=end] { left: -25px; bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-milestone > span { transition: none; } }
